@@ -1,5 +1,5 @@
 {
-  "android": { "version": "1.0.1", "url": "https://jaschord.com/", "notes": [] },
+  "android": { "version": "1.0.1", "url": "https://github.com/jasoneshak/jaschord-releases/releases/latest/download/JasChord.apk", "notes": [] },
   "win":     { "version": "1.0.1", "url": "https://jaschord.com/", "notes": [] },
   "mac":     { "version": "1.0.1", "url": "https://jaschord.com/", "notes": [] }
 }
