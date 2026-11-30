@@ -1,0 +1,31 @@
+name: Replace release asset
+on:
+  workflow_dispatch:
+    inputs:
+      branch:
+        description: Branch holding the file (or *.part-* pieces)
+        required: true
+      name:
+        description: Asset name on the release
+        required: true
+      tag:
+        description: Release tag
+        default: v1.0.0
+permissions:
+  contents: write
+jobs:
+  swap:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          ref: ${{ inputs.branch }}
+      - name: Upload
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          set -e
+          mkdir /tmp/out
+          if ls *.part-* >/dev/null 2>&1; then cat *.part-* > "/tmp/out/${{ inputs.name }}"; else cp "${{ inputs.name }}" /tmp/out/; fi
+          ls -l /tmp/out; sha256sum /tmp/out/*; cat sha.txt
+          gh release upload "${{ inputs.tag }}" "/tmp/out/${{ inputs.name }}" --clobber -R "${{ github.repository }}"
