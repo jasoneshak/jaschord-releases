@@ -1,0 +1,78 @@
+<!doctype html><html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Write a review — JasChord</title><meta name="robots" content="noindex">
+<link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&display=swap" rel="stylesheet">
+<style>
+:root{--c1:#6d4ae0;--c2:#0e8aa6;--bg:#f6f3ec;--bd:rgba(30,35,50,.14);--tx:#161a24;--mu:#5d6475}
+*{box-sizing:border-box}body{margin:0;background:var(--bg);color:var(--tx);font:16px/1.65 Inter,Tahoma,sans-serif}
+.w{max-width:640px;margin:0 auto;padding:28px 22px 70px}
+a{color:var(--c2)}nav{display:flex;justify-content:space-between;align-items:center;margin-bottom:30px}
+nav a.l{font-weight:800;font-size:20px;text-decoration:none;color:var(--tx)}nav a.l b{background:linear-gradient(135deg,var(--c1),var(--c2));-webkit-background-clip:text;color:transparent}
+nav button{border:1px solid var(--bd);background:#fffdf8;border-radius:10px;padding:7px 14px;font:inherit;font-size:14px;cursor:pointer}
+h1{font-size:36px;line-height:1.15;margin:0 0 8px;background:linear-gradient(135deg,var(--c1),var(--c2));-webkit-background-clip:text;color:transparent}
+.sub{color:var(--mu);margin:0 0 26px}
+form{background:#fffdf8;border:1px solid var(--bd);border-radius:20px;padding:26px}
+label{display:block;font-weight:600;font-size:14.5px;margin:0 0 16px}
+label small{font-weight:400;color:var(--mu)}
+input[type=text],input[type=email],textarea{display:block;width:100%;margin-top:6px;padding:12px 14px;border:1px solid var(--bd);border-radius:12px;background:#fff;font:inherit;color:var(--tx)}
+textarea{min-height:140px;resize:vertical}
+input:focus,textarea:focus{outline:2px solid var(--c2);outline-offset:1px}
+.stars{display:flex;gap:6px;margin:6px 0 0;direction:ltr;justify-content:flex-start}
+.stars input{position:absolute;opacity:0;pointer-events:none}
+.stars label{margin:0;font-size:34px;line-height:1;color:#c9c5d6;cursor:pointer}
+.stars label:hover,.stars label.on{color:#f5b301}
+.ck{display:flex;gap:10px;align-items:flex-start;font-weight:400;font-size:14px;color:var(--mu)}
+.ck input{margin-top:5px}
+button.go{width:100%;padding:14px 22px;border:0;border-radius:12px;background:linear-gradient(135deg,var(--c1),var(--c2));color:#fff;font:inherit;font-weight:700;font-size:17px;cursor:pointer}
+.thx{display:none;background:#fffdf8;border:1px solid var(--bd);border-radius:20px;padding:32px;text-align:center}
+.thx h2{margin:0 0 8px;font-size:26px}.thx p{color:var(--mu);margin:0 0 18px}
+footer{margin-top:40px;color:var(--mu);font-size:14px}
+[dir=rtl] .ck{flex-direction:row}
+</style></head><body><div class="w">
+<nav><a class="l" href="/">Jas<b>Chord</b></a><button type="button" id="lng">عربي</button></nav>
+<div id="formWrap">
+<h1 data-ar="رأيك يهمّنا">Tell us what you think</h1>
+<p class="sub" data-ar="استخدمت JasChord؟ اكتب رأيك بصراحة. يستغرق دقيقة، وبيساعد عازفين تانيين يقرّروا.">Used JasChord? Share your honest opinion. It takes a minute and helps other musicians decide.</p>
+<form id="rf" action="https://formsubmit.co/1902815714b61a152ac37ac367273afc" method="POST">
+ <input type="hidden" name="_subject" value="JasChord - new review">
+ <input type="hidden" name="_template" value="table">
+ <input type="hidden" name="_captcha" value="false">
+ <input type="hidden" name="_next" value="https://jaschord.com/review.html?sent=1">
+ <input type="text" name="_honey" style="display:none" tabindex="-1" autocomplete="off">
+ <label><span data-ar="اسمك">Your name</span><input type="text" name="name" required maxlength="60" autocomplete="name"></label>
+ <label><span data-ar="عملك أو بلدك" >What you do / country</span> <small data-ar="(اختياري، مثال: عازف بيانو، مصر)">(optional, e.g. Pianist, Egypt)</small><input type="text" name="role" maxlength="80"></label>
+ <label><span data-ar="تقييمك">Your rating</span> <small data-ar="(اختياري)">(optional)</small>
+  <div class="stars" id="stars">
+   <input type="radio" name="rating" id="s5" value="5"><label for="s5" title="5">★</label>
+   <input type="radio" name="rating" id="s4" value="4"><label for="s4" title="4">★</label>
+   <input type="radio" name="rating" id="s3" value="3"><label for="s3" title="3">★</label>
+   <input type="radio" name="rating" id="s2" value="2"><label for="s2" title="2">★</label>
+   <input type="radio" name="rating" id="s1" value="1"><label for="s1" title="1">★</label>
+  </div></label>
+ <label><span data-ar="رأيك في JasChord">Your review</span><textarea name="review" required minlength="10" maxlength="900" data-ph-ar="ما الذي أعجبك؟ وكيف تستخدمه؟" placeholder="What do you like? How do you use it?"></textarea></label>
+ <label><span data-ar="بريدك الإلكتروني">Your email</span> <small data-ar="(اختياري، لن يظهر للجمهور)">(optional, never shown publicly)</small><input type="email" name="email" maxlength="120" autocomplete="email"></label>
+ <label class="ck"><input type="checkbox" name="publish_ok" value="yes" required><span data-ar="أوافق على نشر رأيي واسمي كما كتبتهما على موقع JasChord وحساباته. وأعرف أنني أستطيع طلب حذفه في أي وقت.">I allow JasChord to publish my review and name as written on its website and social accounts. I can ask for it to be removed at any time.</span></label>
+ <button class="go" type="submit" data-ar="إرسال رأيي">Send my review</button>
+</form>
+</div>
+<div class="thx" id="thx"><h2 data-ar="شكرًا لك! 🎹">Thank you! 🎹</h2><p data-ar="وصلنا رأيك. نقدّر وقتك.">We got your review. We appreciate your time.</p><a href="/" data-ar="← الرجوع للموقع">← Back to site</a></div>
+<footer><a href="/privacy.html">Privacy Policy</a> · <a href="/terms.html">Terms of Use</a> · <a href="mailto:support@jaschord.com">support@jaschord.com</a></footer>
+</div>
+<script>
+(function(){
+ var ar=false,els=[].slice.call(document.querySelectorAll('[data-ar]')),ta=document.querySelector('textarea');
+ els.forEach(function(e){e.__en=e.innerHTML});
+ function set(a){ar=a;document.documentElement.lang=a?'ar':'en';document.documentElement.dir=a?'rtl':'ltr';
+  els.forEach(function(e){e.innerHTML=a?e.getAttribute('data-ar'):e.__en});
+  ta.placeholder=a?ta.getAttribute('data-ph-ar'):'What do you like? How do you use it?';
+  document.getElementById('lng').textContent=a?'English':'عربي';try{localStorage.setItem('jc-rv-lang',a?'ar':'en')}catch(e){}}
+ document.getElementById('lng').onclick=function(){set(!ar)};
+ var st='';try{st=localStorage.getItem('jc-rv-lang')||''}catch(e){}
+ if(st==='ar'||(!st&&/^ar/i.test(navigator.language||'')))set(true);
+ // star colouring (stars are listed 5..1, so highlight the chosen one and the ones after it)
+ var labs=[].slice.call(document.querySelectorAll('#stars label')),ins=[].slice.call(document.querySelectorAll('#stars input'));
+ function paint(){var v=0;ins.forEach(function(i){if(i.checked)v=+i.value});labs.forEach(function(l,idx){l.classList.toggle('on',+ins[idx].value<=v)})}
+ ins.forEach(function(i){i.addEventListener('change',paint)});
+ if(/[?&]sent=1/.test(location.search)){document.getElementById('formWrap').style.display='none';document.getElementById('thx').style.display='block'}
+})();
+</script></body></html>
