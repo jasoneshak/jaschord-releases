@@ -50,6 +50,7 @@ section{padding:104px 0}
 .rc{break-inside:avoid;margin:0 0 20px;background:var(--glass);border:1px solid var(--bd);border-radius:20px;overflow:hidden}
 .rc .rz{display:block;width:100%;padding:0;border:0;background:none;cursor:zoom-in}
 .rc img{display:block;width:100%;height:auto}
+.rc .rst{padding:22px 26px 0;color:#f5b301;letter-spacing:3px;font-size:18px}
 .rc blockquote{padding:28px 26px 8px;font-size:17px;line-height:1.6;color:var(--tx)}
 .rc blockquote::before{content:"“";display:block;font-size:54px;line-height:.6;font-weight:800;margin-bottom:6px;background:var(--grad);-webkit-background-clip:text;background-clip:text;color:transparent}
 .rc figcaption{padding:12px 26px 22px;color:var(--mu);font-size:14px}
@@ -351,7 +352,7 @@ nav{background:rgba(246,243,236,.88)}
  </div>
 </div></section>
 
-<section id="reviews"><div class="wrap">
+<section id="reviews" style="display:none"><div class="wrap">
  <div class="head"><h2 data-ar="ماذا يقول <span class=&quot;gt&quot;>مستخدمونا.</span>">What users <span class="gt">are saying.</span></h2><p data-ar="آراء حقيقية من عازفين ومعلّمين استخدموا JasChord.">Real feedback from musicians and teachers who use JasChord.</p><p style="margin-top:16px"><a class="btn" href="/review.html" data-ar="اكتب رأيك">Write a review</a></p></div>
  <div class="rv">
   <!-- ADD REVIEWS HERE (the section stays hidden while this list is empty). Two card types:
@@ -362,12 +363,23 @@ nav{background:rgba(246,243,236,.88)}
 </div></section>
 <div id="lb" role="dialog" aria-label="Review"><img alt=""></div>
 <script>
-(function(){var rv=document.querySelector('#reviews .rv');
- if(!rv||!rv.querySelector('.rc')){var s=document.getElementById('reviews'),n=document.getElementById('navRv');if(s)s.remove();if(n&&n.parentNode)n.parentNode.remove();return}
+(function(){var W="https://jaschord-reviews.jasoneshakworks.workers.dev",rv=document.querySelector('#reviews .rv'),sec=document.getElementById('reviews'),nav=document.getElementById('navRv'),li=nav&&nav.parentNode;
+ if(!rv||!sec)return;
+ if(li)li.style.display='none';
  var lb=document.getElementById('lb'),im=lb.querySelector('img');
  rv.addEventListener('click',function(e){var b=e.target.closest('.rz');if(!b)return;im.src=b.querySelector('img').src;lb.classList.add('on')});
  lb.addEventListener('click',function(){lb.classList.remove('on')});
  document.addEventListener('keydown',function(e){if(e.key==='Escape')lb.classList.remove('on')});
+ function reveal(){if(rv.querySelector('.rc')){sec.style.display='';if(li)li.style.display=''}}
+ reveal();
+ fetch(W+'/reviews').then(function(r){return r.json()}).then(function(d){
+  (d.reviews||[]).forEach(function(r){
+   var f=document.createElement('figure');f.className='rc';
+   if(r.rating>0){var st=document.createElement('div');st.className='rst';st.textContent='\u2605'.repeat(r.rating);st.setAttribute('aria-label',r.rating+' of 5');f.appendChild(st)}
+   var q=document.createElement('blockquote');q.setAttribute('dir','auto');q.textContent=r.text;f.appendChild(q);
+   var c=document.createElement('figcaption');c.setAttribute('dir','auto');c.textContent=r.name+(r.role?', '+r.role:'');f.appendChild(c);
+   rv.appendChild(f)});
+  reveal()}).catch(function(){});
 })();
 </script>
 

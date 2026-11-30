@@ -35,12 +35,8 @@ footer{margin-top:40px;color:var(--mu);font-size:14px}
 <div id="formWrap">
 <h1 data-ar="رأيك يهمّنا">Tell us what you think</h1>
 <p class="sub" data-ar="استخدمت JasChord؟ اكتب رأيك بصراحة. يستغرق دقيقة، وبيساعد عازفين تانيين يقرّروا.">Used JasChord? Share your honest opinion. It takes a minute and helps other musicians decide.</p>
-<form id="rf" action="https://formsubmit.co/1902815714b61a152ac37ac367273afc" method="POST">
- <input type="hidden" name="_subject" value="JasChord - new review">
- <input type="hidden" name="_template" value="table">
- <input type="hidden" name="_captcha" value="false">
- <input type="hidden" name="_next" value="https://jaschord.com/review.html?sent=1">
- <input type="text" name="_honey" style="display:none" tabindex="-1" autocomplete="off">
+<form id="rf" novalidate>
+ <input type="text" name="hp" style="display:none" tabindex="-1" autocomplete="off">
  <label><span data-ar="اسمك">Your name</span><input type="text" name="name" required maxlength="60" autocomplete="name"></label>
  <label><span data-ar="عملك أو بلدك" >What you do / country</span> <small data-ar="(اختياري، مثال: عازف بيانو، مصر)">(optional, e.g. Pianist, Egypt)</small><input type="text" name="role" maxlength="80"></label>
  <label><span data-ar="تقييمك">Your rating</span> <small data-ar="(اختياري)">(optional)</small>
@@ -75,6 +71,18 @@ footer{margin-top:40px;color:var(--mu);font-size:14px}
  var labs=[].slice.call(document.querySelectorAll('#stars label')),ins=[].slice.call(document.querySelectorAll('#stars input'));
  function paint(){var v=0;ins.forEach(function(i){if(i.checked)v=+i.value});labs.forEach(function(l,idx){l.classList.toggle('on',+ins[idx].value<=v)})}
  ins.forEach(function(i){i.addEventListener('change',paint)});
+
+ // ---- send to the JasChord reviews Worker (approval happens in the owner's admin page)
+ var form=document.getElementById('rf'),btn=form.querySelector('button.go'),msg=document.createElement('p');msg.style.cssText='color:#b3261e;margin:10px 0 0;display:none';form.appendChild(msg);
+ form.addEventListener('submit',function(e){e.preventDefault();
+  if(!form.reportValidity())return;
+  var f=form.elements,rt=form.querySelector('input[name=rating]:checked');
+  btn.disabled=true;msg.style.display='none';
+  fetch("https://jaschord-reviews.jasoneshakworks.workers.dev/submit",{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({name:f.name.value,role:f.role.value,rating:rt?rt.value:0,text:f.review.value,email:f.email.value,agree:f.publish_ok.checked,hp:f.hp.value,lang:ar?'ar':'en'})})
+  .then(function(r){return r.json().then(function(j){return{ok:r.ok&&j.ok,st:r.status}})})
+  .then(function(x){if(x.ok){document.getElementById('formWrap').style.display='none';document.getElementById('thx').style.display='block';window.scrollTo(0,0)}else{throw x}})
+  .catch(function(x){btn.disabled=false;msg.textContent=ar?(x&&x.st===429?'وصلتنا آراء كثيرة منك اليوم. جرّب غدًا.':'تعذّر الإرسال. حاول مرة أخرى بعد قليل.'):(x&&x.st===429?'Too many submissions today. Please try again tomorrow.':'Could not send. Please try again in a moment.');msg.style.display='block'})
+ });
  if(/[?&]sent=1/.test(location.search)){document.getElementById('formWrap').style.display='none';document.getElementById('thx').style.display='block'}
 })();
 </script></body></html>
