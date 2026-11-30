@@ -45,6 +45,18 @@ nav ul a.btn{padding:9px 18px;font-size:14px;color:#07080d;white-space:nowrap}
 .shot{margin:64px auto 0;max-width:1100px;border-radius:22px;border:1px solid var(--bd);background:var(--bg2);padding:10px;box-shadow:0 40px 120px rgba(139,92,246,.18),0 10px 40px rgba(0,0,0,.5)}
 .shot img{display:block;width:100%;height:auto;border-radius:14px}
 section{padding:104px 0}
+/* reviews */
+.rv{columns:3 300px;column-gap:20px}
+.rc{break-inside:avoid;margin:0 0 20px;background:var(--glass);border:1px solid var(--bd);border-radius:20px;overflow:hidden}
+.rc .rz{display:block;width:100%;padding:0;border:0;background:none;cursor:zoom-in}
+.rc img{display:block;width:100%;height:auto}
+.rc blockquote{padding:28px 26px 8px;font-size:17px;line-height:1.6;color:var(--tx)}
+.rc blockquote::before{content:"“";display:block;font-size:54px;line-height:.6;font-weight:800;margin-bottom:6px;background:var(--grad);-webkit-background-clip:text;background-clip:text;color:transparent}
+.rc figcaption{padding:12px 26px 22px;color:var(--mu);font-size:14px}
+.rc .rz+figcaption{padding:12px 20px 16px}
+#lb{position:fixed;inset:0;z-index:100;display:none;align-items:center;justify-content:center;padding:20px;background:rgba(3,5,12,.88);cursor:zoom-out}
+#lb.on{display:flex}#lb img{max-width:100%;max-height:100%;border-radius:14px}
+
 .head{max-width:660px;margin-bottom:52px}
 .head h2{font-size:clamp(32px,4.6vw,52px);margin-bottom:14px}
 .head p{color:var(--mu);font-size:18px}
@@ -255,6 +267,7 @@ nav{background:rgba(246,243,236,.88)}
  <a href="#top" aria-label="JasChord home"><svg class="logo" viewBox="151 286 1925 601" role="img" aria-label="JasChord"><use href="#jK" fill="#10222c"/><use href="#jL" fill="#10222c"/><use href="#jS" fill="#10222c"/><use href="#jR" fill="url(#gRibD)"/><use href="#jW" fill="#10222c" transform="translate(809.8 -746.0) scale(1.35)"/></svg></a>
  <div class="navr"><ul>
   <li><a href="#features" data-ar="المميزات">Features</a></li>
+  <li><a href="#reviews" data-ar="آراء المستخدمين" id="navRv">Reviews</a></li>
   <li><a href="#pricing" data-ar="الأسعار">Pricing</a></li>
   <li><a href="#download" data-ar="التحميل">Download</a></li>
   <li><a href="#faq" data-ar="الأسئلة الشائعة">FAQ</a></li>
@@ -337,6 +350,26 @@ nav{background:rgba(246,243,236,.88)}
   <div class="card"><h3 data-ar="صدّر أعمالك">Export your work</h3><p data-ar="احفظ عزفك بصيغة MIDI أو WAV أو MP3 أو MusicXML، واطبع lead sheet للكوردات بصيغة PDF.">Save your playing as MIDI, WAV, MP3 or MusicXML, and print a chord lead sheet as PDF.</p></div>
  </div>
 </div></section>
+
+<section id="reviews"><div class="wrap">
+ <div class="head"><h2 data-ar="ماذا يقول <span class=&quot;gt&quot;>مستخدمونا.</span>">What users <span class="gt">are saying.</span></h2><p data-ar="آراء حقيقية من عازفين ومعلّمين استخدموا JasChord.">Real feedback from musicians and teachers who use JasChord.</p></div>
+ <div class="rv">
+  <!-- ADD REVIEWS HERE (the section stays hidden while this list is empty). Two card types:
+  <figure class="rc"><button class="rz" type="button" aria-label="Enlarge"><img src="reviews/r1.jpg" alt="Review from a JasChord user" loading="lazy"></button><figcaption data-ar="عازف بيانو، مصر">Pianist, Egypt</figcaption></figure>
+  <figure class="rc"><blockquote data-ar="النص بالعربي">Review text in English</blockquote><figcaption data-ar="الاسم، الصفة">Name, role</figcaption></figure>
+  -->
+ </div>
+</div></section>
+<div id="lb" role="dialog" aria-label="Review"><img alt=""></div>
+<script>
+(function(){var rv=document.querySelector('#reviews .rv');
+ if(!rv||!rv.querySelector('.rc')){var s=document.getElementById('reviews'),n=document.getElementById('navRv');if(s)s.remove();if(n&&n.parentNode)n.parentNode.remove();return}
+ var lb=document.getElementById('lb'),im=lb.querySelector('img');
+ rv.addEventListener('click',function(e){var b=e.target.closest('.rz');if(!b)return;im.src=b.querySelector('img').src;lb.classList.add('on')});
+ lb.addEventListener('click',function(){lb.classList.remove('on')});
+ document.addEventListener('keydown',function(e){if(e.key==='Escape')lb.classList.remove('on')});
+})();
+</script>
 
 <section id="pricing"><div class="wrap">
  <div class="head"><h2 data-ar="أسعار بسيطة. <span class=&quot;gt&quot;>خطة واحدة.</span>">Simple pricing. <span class="gt">One plan.</span></h2><p data-ar="جميع المميزات مشمولة. اختر الاشتراك الشهري، أو وفّر مع الاشتراك السنوي.">Every feature included. Choose monthly, or save with the annual plan.</p><p style="margin-top:10px" data-ar="JasChord بيتحدّث باستمرار. إمكانيات وتحسينات جديدة بتنزل بشكل منتظم، وكلها مشمولة في اشتراكك.">JasChord is updated continuously. New features and improvements arrive regularly, all included in your plan.</p></div>
