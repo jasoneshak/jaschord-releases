@@ -259,6 +259,14 @@ nav{background:rgba(246,243,236,.88)}
 .pbar b{direction:ltr;unicode-bidi:isolate;letter-spacing:.05em;background:rgba(255,255,255,.18);border:1px dashed rgba(255,255,255,.75);padding:1px 9px;border-radius:7px;white-space:nowrap}
 .pbar button{font:inherit;font-size:13.5px;font-weight:700;cursor:pointer;color:#0b3a4a;background:#fff;border:0;border-radius:999px;padding:5px 14px}
 .pbar button:hover{background:#eef6f8}
+.eg-promobox{display:grid;gap:8px;margin:0 0 24px;max-width:520px}
+.eg-promobox>label{font-size:14px;font-weight:600;color:var(--mu)}
+.eg-promorow{display:flex;gap:10px}
+.eg-promorow input{flex:1;min-width:0;direction:ltr;text-align:left;text-transform:uppercase;letter-spacing:.06em;font-family:Inter,sans-serif}
+.eg-promorow input::placeholder{text-transform:none;letter-spacing:0}
+.eg-promorow button{font:inherit;font-weight:700;font-size:15px;cursor:pointer;padding:0 22px;border-radius:12px;border:1px solid var(--bd);background:rgba(30,35,50,.06);color:var(--tx)}
+.eg-promorow button:hover{border-color:rgba(30,35,50,.32)}
+html[dir=rtl] .eg-promorow input::placeholder{text-align:right}
 </style>
 </head>
 <body>
@@ -426,6 +434,15 @@ nav{background:rgba(246,243,236,.88)}
   </div>
  </div>
 
+ <div class="eg-promobox">
+  <label for="egCode" data-ar="لديك كود خصم؟">Have a promo code?</label>
+  <div class="eg-promorow">
+   <input type="text" id="egCode" autocomplete="off" autocapitalize="characters" spellcheck="false" placeholder="PROMO CODE" data-ar-ph="كود الخصم">
+   <button type="button" id="egApply" data-ar="تطبيق">Apply</button>
+  </div>
+  <div class="eg-msg" id="egPromoMsg" role="status"></div>
+ </div>
+
  <ol class="eg-steps">
   <li class="card">
    <h3 data-ar="حوّل المبلغ">Transfer the amount</h3>
@@ -524,7 +541,9 @@ nav{background:rgba(246,243,236,.88)}
  var eg = document.getElementById('egypt'), f = document.getElementById('egForm');
  eg.className = promoOn ? 'promo-on' : 'promo-off';
  if(!promoOn) document.getElementById('egPromoField').value='';
- function amount(){ var a = f.plan.value==='Annual'; return a ? 2090 : 220; }
+ var disc=null;
+ function base(){ return f.plan.value==='Annual' ? 2090 : 220; }
+ function amount(){ var b=base(); return disc ? Math.round(b*(100-disc.pct)/100) : b; }
  function sync(){ document.getElementById('egAmount').value = amount(); }
  var msg = document.getElementById('egMsg');
  function apply(l){
@@ -562,6 +581,37 @@ nav{background:rgba(246,243,236,.88)}
  });
  selText();
  var _apply=apply; apply=function(l){ _apply(l); selText(); };
+ // Promo codes for InstaPay / Vodafone Cash. Codes are stored as SHA-256 hashes (not readable in the page source).
+ // The payment is still checked manually: the form email carries promo_code and amount_egp.
+ var CODES={'92b948bdbd4eb31c2aa131e1bec5b580e24d686bb5858ddb2eb658660610274e':{pct:50,until:Date.parse('2027-03-01T00:00:00+02:00')}};
+ var PM={en:{bad:'This code is not valid.',old:'This code has expired.',nohash:'Could not check the code in this browser. Please message us on Instagram.',ok:function(p,n,pl){return 'Code applied: '+p+'% off. Transfer '+n.toLocaleString('en-US')+' EGP ('+pl+').';}},
+         ar:{bad:'هذا الكود غير صحيح.',old:'انتهت صلاحية هذا الكود.',nohash:'تعذّر التحقق من الكود في هذا المتصفح. راسلنا على إنستجرام.',ok:function(p,n,pl){return 'تم تطبيق الكود: خصم '+p+'%. حوّل '+n.toLocaleString('en-US')+' جنيه ('+pl+').';}}};
+ var pmsg=document.getElementById('egPromoMsg'), pin=document.getElementById('egCode'), pstate='';
+ function showPromo(){
+  if(!pstate){ pmsg.className='eg-msg'; pmsg.textContent=''; }
+  else if(pstate==='ok'){ pmsg.className='eg-msg ok'; var a=planIn.value==='Annual'; pmsg.textContent=PM[lang].ok(disc.pct,amount(),lang==='ar'?(a?'سنوي':'شهري'):planIn.value); }
+  else { pmsg.className='eg-msg err'; pmsg.textContent=PM[lang][pstate]; }
+  pin.placeholder = lang==='ar' ? pin.getAttribute('data-ar-ph') : 'PROMO CODE';
+ }
+ var _sel=selText; selText=function(){ _sel(); showPromo(); };
+ function clearPromo(st){ disc=null; pstate=st||''; document.getElementById('egPromoField').value=''; sync(); selText(); }
+ function hex(buf){ return Array.prototype.map.call(new Uint8Array(buf),function(b){return ('0'+b.toString(16)).slice(-2)}).join(''); }
+ function applyCode(){
+  var c=pin.value.replace(/\s+/g,'').toUpperCase();
+  if(!c){ clearPromo(''); return; }
+  if(!(window.crypto&&crypto.subtle)){ clearPromo('nohash'); return; }
+  crypto.subtle.digest('SHA-256',new TextEncoder().encode(c)).then(function(b){
+   var r=CODES[hex(b)];
+   if(!r){ clearPromo('bad'); return; }
+   if(Date.now()>r.until){ clearPromo('old'); return; }
+   disc={code:c,pct:r.pct}; pstate='ok';
+   document.getElementById('egPromoField').value=c; sync(); selText();
+  },function(){ clearPromo('nohash'); });
+ }
+ document.getElementById('egApply').addEventListener('click',applyCode);
+ pin.addEventListener('keydown',function(e){ if(e.key==='Enter'){ e.preventDefault(); applyCode(); } });
+ pin.addEventListener('input',function(){ if(!pin.value.trim()&&disc) clearPromo(''); });
+ showPromo();
  document.getElementById('vfCopy').addEventListener('click', function(){
   var b=this, t=document.getElementById('vfNum').textContent.trim(), o=b.innerHTML;
   function done(){ b.textContent = lang==='ar'?'تم النسخ':'Copied'; setTimeout(function(){b.innerHTML=o},1600) }
