@@ -477,7 +477,7 @@ html[dir=rtl] .eg-promorow input::placeholder{text-align:right}
   </li>
  </ol>
  <p class="fine" data-ar="المدفوعات عبر إنستاباي وفودافون كاش نهائية، ولا تشمل استرداد المبلغ أو فترة تجربة مجانية أو تجديدًا تلقائيًا. عند انتهاء المدة، كرّر الخطوات نفسها للتجديد.">Payments via InstaPay and Vodafone Cash are final. They are non-refundable and do not include a free trial or automatic renewal. To renew, repeat the same steps when your period ends.</p>
- <p class="eg-help" data-ar="تحتاج مساعدة في الدفع؟ <a href=&quot;https://ig.me/m/jasoneshak&quot; target=&quot;_blank&quot; rel=&quot;noopener&quot;>راسلنا على إنستجرام</a>">Need help with your payment? <a href="https://ig.me/m/jasoneshak" target="_blank" rel="noopener">Message us on Instagram</a></p>
+ <p class="eg-help" data-ar="تحتاج مساعدة في الدفع؟ <a href=&quot;mailto:support@jaschord.com&quot;>راسلنا على support@jaschord.com</a>">Need help with your payment? <a href="mailto:support@jaschord.com">Email us at support@jaschord.com</a></p>
 </div></section>
 
 <section id="download"><div class="wrap">
@@ -512,13 +512,13 @@ html[dir=rtl] .eg-promorow input::placeholder{text-align:right}
  <details><summary data-ar="كيف ألغي الاشتراك؟">How do I cancel?</summary><p data-ar="افتح <b>Manage membership</b> من إيميل الإيصال (أو whop.com/orders) وألغِ الاشتراك من هناك. يبقى الوصول متاحًا حتى نهاية الفترة المدفوعة.">Open <b>Manage membership</b> in your receipt email (or whop.com/orders) and cancel the subscription there. You keep access until the end of the period you already paid for.</p></details>
  <details><summary data-ar="ماذا لو لم يعجبني؟">What if I’m not happy?</summary><p data-ar="يمكنك تجربة JasChord مجانًا لمدة 7 أيام. ألغِ قبل انتهاء التجربة ولن يتم خصم أي مبلغ.">You can try JasChord free for 7 days. Cancel before the trial ends and you will not be charged.</p></details>
  <details><summary data-ar="لماذا يعرض ويندوز تحذيرًا عند التثبيت؟">Why does Windows warn me when I install?</summary><p data-ar="JasChord تطبيق مستقل جديد وملف التثبيت لم يُوقَّع رقميًا بعد، لذلك يعرض ويندوز تحذيرًا عامًا. اضغط <b>More info</b> ثم <b>Run anyway</b>.">JasChord is a new independent app and the installer is not yet code-signed, so Windows shows a generic warning. Click <b>More info</b>, then <b>Run anyway</b>.</p></details>
- <details><summary data-ar="كيف أتواصل مع الدعم؟">How do I contact support?</summary><p data-ar="راسلنا على إنستجرام عبر الحساب <a href=&quot;https://ig.me/m/jasoneshak&quot; target=&quot;_blank&quot; rel=&quot;noopener&quot;>@jasoneshak</a>، واذكر البريد الإلكتروني الذي استخدمته في الشراء.">Send a message to <a href="https://ig.me/m/jasoneshak" target="_blank" rel="noopener">@jasoneshak</a> on Instagram and include the email address you used to buy.</p></details>
+ <details><summary data-ar="كيف أتواصل مع الدعم؟">How do I contact support?</summary><p data-ar="راسلنا على <a href=&quot;mailto:support@jaschord.com&quot;>support@jaschord.com</a>، واذكر البريد الإلكتروني الذي استخدمته في الشراء.">Email us at <a href="mailto:support@jaschord.com">support@jaschord.com</a> and include the email address you used to buy.</p></details>
 </div></section>
 
 <footer><div class="wrap">
  <span data-ar="© 2026 Jason Eshak Music. جميع الحقوق محفوظة.">© 2026 Jason Eshak Music. All rights reserved.</span>
  <span data-ar="المدفوعات عبر Whop.">Payments by Whop.</span>
- <a class="sup" href="https://ig.me/m/jasoneshak" target="_blank" rel="noopener" data-ar="الدعم عبر إنستجرام">Support on Instagram</a>
+ <a class="sup" href="mailto:support@jaschord.com" data-ar="الدعم: support@jaschord.com">Support: support@jaschord.com</a>
  <a class="sup" href="/privacy.html" data-ar="الخصوصية">Privacy Policy</a>
  <a class="sup" href="/terms.html" data-ar="الشروط">Terms of Use</a>
  <a class="sup" href="/review.html" data-ar="اكتب رأيك">Write a review</a>
@@ -584,8 +584,8 @@ html[dir=rtl] .eg-promorow input::placeholder{text-align:right}
  // Promo codes for InstaPay / Vodafone Cash. Codes are stored as SHA-256 hashes (not readable in the page source).
  // The payment is still checked manually: the form email carries promo_code and amount_egp.
  var CODES={'92b948bdbd4eb31c2aa131e1bec5b580e24d686bb5858ddb2eb658660610274e':{pct:50,until:Date.parse('2027-03-01T00:00:00+02:00')}};
- var PM={en:{bad:'This code is not valid.',old:'This code has expired.',nohash:'Could not check the code in this browser. Please message us on Instagram.',ok:function(p,n,pl){return 'Code applied: '+p+'% off. Transfer '+n.toLocaleString('en-US')+' EGP ('+pl+').';}},
-         ar:{bad:'هذا الكود غير صحيح.',old:'انتهت صلاحية هذا الكود.',nohash:'تعذّر التحقق من الكود في هذا المتصفح. راسلنا على إنستجرام.',ok:function(p,n,pl){return 'تم تطبيق الكود: خصم '+p+'%. حوّل '+n.toLocaleString('en-US')+' جنيه ('+pl+').';}}};
+ var PM={en:{bad:'This code is not valid.',old:'This code has expired.',nohash:'Could not check the code in this browser. Please email us at support@jaschord.com.',ok:function(p,n,pl){return 'Code applied: '+p+'% off. Transfer '+n.toLocaleString('en-US')+' EGP ('+pl+').';}},
+         ar:{bad:'هذا الكود غير صحيح.',old:'انتهت صلاحية هذا الكود.',nohash:'تعذّر التحقق من الكود في هذا المتصفح. راسلنا على support@jaschord.com.',ok:function(p,n,pl){return 'تم تطبيق الكود: خصم '+p+'%. حوّل '+n.toLocaleString('en-US')+' جنيه ('+pl+').';}}};
  var pmsg=document.getElementById('egPromoMsg'), pin=document.getElementById('egCode'), pstate='';
  function showPromo(){
   if(!pstate){ pmsg.className='eg-msg'; pmsg.textContent=''; }
