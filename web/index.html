@@ -329,7 +329,15 @@ html[dir=rtl] #chord,html[dir=rtl] #chips,html[dir=rtl] #sub,html[dir=rtl] #voic
 .cs{fill:var(--ink);font-size:15px;font-weight:700;font-family:Inter,sans-serif}
 .ghost{opacity:.55}.colbg{fill:transparent}
 .kbw{margin-top:18px;direction:ltr}
-#kb{position:relative;height:170px;user-select:none;-webkit-user-select:none;touch-action:none}
+#kb{position:relative;height:170px;user-select:none;-webkit-user-select:none}
+#kbView{overflow-x:auto;overflow-y:hidden;overscroll-behavior-inline:contain;scrollbar-color:#466383 #101519;border-radius:6px}
+#kbView:focus-visible{outline-offset:3px}
+.kbSwipe{display:none}
+.w small{white-space:nowrap}
+@media(max-width:860px){
+  #kb{min-width:1560px;touch-action:pan-x pan-y pinch-zoom}
+  .kbSwipe{display:block}
+}
 @media(max-width:700px){#kb{height:150px}#kb .w{height:150px!important}#kb .b{height:92px!important}}
 .w{position:absolute;top:0;height:170px;background:linear-gradient(#fdfdfe,#e6e9f0);border:1px solid #8e97a8;border-radius:0 0 6px 6px;transition:background .06s;cursor:pointer}
 .w small{position:absolute;bottom:4px;left:0;right:0;text-align:center;font-size:9px;color:#6b7385;pointer-events:none}
@@ -407,7 +415,8 @@ html[dir=rtl] #chord,html[dir=rtl] #chips,html[dir=rtl] #sub,html[dir=rtl] #voic
     <div><div id="chord">—</div><div id="chips"></div><div id="sub"></div><div id="voic"></div></div>
     <div class="staffp"><div id="staffw"></div></div>
    </div>
-   <div class="kbw"><div id="kb"></div></div>
+   <div id="kbView" class="kbw" tabindex="0" role="region" aria-label="88-key piano keyboard, A0 to C8"><div id="kb"></div></div>
+   <p class="hint kbSwipe" data-ar="اسحب يمين وشمال للوصول للـ٨٨ مفتاح، من A0 لحد C8.">Swipe to reach all 88 keys, from A0 to C8.</p>
    <p class="hint" id="hint" data-ar="بدون كيبورد؟ استخدم مفاتيح الكمبيوتر <kbd>A</kbd> <kbd>W</kbd> <kbd>S</kbd> <kbd>E</kbd> <kbd>D</kbd>… أو فعّل «ثبّت الكورد» واضغط النوتات واحدة واحدة.">No keyboard? Use your computer keys <kbd>A</kbd> <kbd>W</kbd> <kbd>S</kbd> <kbd>E</kbd> <kbd>D</kbd>… or turn on “Hold chord” and tap the notes one by one.</p>
    <div hidden><span id="pStat"></span><div id="logDurW"><select id="logDur"></select></div><div id="smode"></div><input type="checkbox" id="mRel"><span id="lnk"><span></span></span><button id="lnkInst"></button><button id="bUnlock"></button></div>
   </div>
@@ -453,7 +462,7 @@ html[dir=rtl] #chord,html[dir=rtl] #chips,html[dir=rtl] #sub,html[dir=rtl] #voic
 // client: "ca-pub-XXXXXXXXXXXXXXXX"; slots: the ad unit IDs made in AdSense.
 const ADS={client:'',slots:{top:'',side:'',bottom:''}};
 // keyboard range: full 88 keys on big screens, fewer on phones (MIDI outside is still read)
-const KBW=Math.min(innerWidth,screen.width||innerWidth),KBLO=KBW<700?48:KBW<1100?36:21,KBHI=KBW<700?84:KBW<1100?96:108;
+const KBLO=21,KBHI=108;
 </script>
 <script>
 const $=id=>document.getElementById(id);
@@ -691,9 +700,10 @@ const ww=100/whites.length;
 whites.forEach((n,i)=>{const d=document.createElement('div');d.className='w';d.dataset.m=n;d.style.left=i*ww+'%';d.style.width=ww+'%';if(n%12===0)d.innerHTML=`<small>C${n/12-1}</small>`;kb.appendChild(d)});
 for(let n=lo;n<=hi;n++)if([1,3,6,8,10].includes(n%12)){const i=whites.indexOf(n-1),d=document.createElement('div');d.className='b';d.dataset.m=n;d.style.left=(i+1)*ww-ww*.3+'%';d.style.width=ww*.6+'%';kb.appendChild(d)}
 let ptr=null;const keyAt=(x,y)=>{const e=document.elementFromPoint(x,y),t=e&&e.closest('#kb [data-m]');return t?+t.dataset.m:null};
-kb.addEventListener('pointerdown',e=>{if(mode!=='midi')return;const m=keyAt(e.clientX,e.clientY);if(m==null)return;ptr=m;noteOn(m,.75);e.preventDefault()});
+kb.addEventListener('pointerdown',e=>{if(e.pointerType==='touch'||mode!=='midi')return;const m=keyAt(e.clientX,e.clientY);if(m==null)return;ptr=m;noteOn(m,.75);e.preventDefault()});
 kb.addEventListener('pointermove',e=>{if(ptr==null)return;const m=keyAt(e.clientX,e.clientY);if(m!=null&&m!==ptr){noteOff(ptr);ptr=m;noteOn(m,.75)}});
-addEventListener('pointerup',()=>{if(ptr!=null){noteOff(ptr);ptr=null}});
+const releasePointer=()=>{if(ptr!=null){noteOff(ptr);ptr=null}};
+addEventListener('pointerup',releasePointer);addEventListener('pointercancel',releasePointer);
 const KM='awsedftgyhujkolp',down=new Set();
 addEventListener('keydown',e=>{if(e.repeat||/SELECT|INPUT/.test(document.activeElement.tagName)||e.ctrlKey||e.metaKey)return;const i=KM.indexOf(e.key.toLowerCase());if(i<0||down.has(i))return;down.add(i);noteOn(60+i,.75)});
 addEventListener('keyup',e=>{const i=KM.indexOf(e.key.toLowerCase());if(i<0||!down.has(i))return;down.delete(i);noteOff(60+i)});
@@ -825,17 +835,39 @@ function voicingOf(mm){
  let hold=coarse;const bH=$('bHold');
  function setHold(v){hold=v;holdChord=v;bH.classList.toggle('on',v);if(!v){held.clear();sust.clear();view=[];gesture=false;render()}}
  bH.onclick=()=>setHold(!hold);
- // Hold mode: a tap adds a key to the chord, a second tap removes it (lets touch screens build chords)
- $('kb').parentNode.addEventListener('pointerdown',e=>{if(!hold)return;const t=e.target.closest('#kb [data-m]');if(!t)return;e.stopPropagation();e.preventDefault();const m=+t.dataset.m;
+ // Touch taps play; scrolling across the full keyboard does not add a note.
+ const viewport=$('kbView'), touches=new Map();
+ function holdNote(m){
   if(held.has(m)){held.delete(m);sust.delete(m);vOff(m)}else{held.add(m);sust.add(m);blip(m,900)}
-  kbIn=true;view=eff();gesture=view.length>0;render()},true);
+  kbIn=true;view=eff();gesture=view.length>0;render()
+ }
+ viewport.addEventListener('pointerdown',e=>{
+  const t=e.target.closest('#kb [data-m]');if(!t||mode!=='midi')return;
+  if(e.pointerType==='touch'){touches.set(e.pointerId,{m:+t.dataset.m,x:e.clientX,y:e.clientY});return;}
+  if(hold){e.stopPropagation();e.preventDefault();holdNote(+t.dataset.m)}
+ },true);
+ addEventListener('pointermove',e=>{
+  const t=touches.get(e.pointerId);
+  if(t&&Math.hypot(e.clientX-t.x,e.clientY-t.y)>10)touches.delete(e.pointerId)
+ });
+ addEventListener('pointercancel',e=>touches.delete(e.pointerId));
+ viewport.addEventListener('scroll',()=>touches.clear(),{passive:true});
+ addEventListener('pointerup',e=>{
+  const t=touches.get(e.pointerId);touches.delete(e.pointerId);
+  if(!t||mode!=='midi'||Math.hypot(e.clientX-t.x,e.clientY-t.y)>10||!viewport.contains(e.target))return;
+  if(hold){holdNote(t.m)}else{noteOn(t.m,.75);setTimeout(()=>noteOff(t.m),170)}
+ });
  $('bClr').onclick=()=>{held.clear();sust.clear();voices.forEach((h,m)=>vOff(m));view=[];gesture=false;render()};
  $('snd').onchange=e=>{sndMode=e.target.value;if(sndMode==='piano'&&ac)loadPiano()};
  $('vol').oninput=e=>{if(master)master.gain.value=e.target.value/100};
  const bA=$('bAcc');bA.onclick=()=>{useFlats=!useFlats;bA.textContent=useFlats?'♭':'♯';render()};
  setHold(hold);
  render();
- // centre the keyboard view on middle C
+ // Open near middle C only when the keyboard doesn't fit on screen.
+ requestAnimationFrame(()=>{
+  const c=viewport.querySelector('[data-m="60"]');
+  if(c&&viewport.scrollWidth>viewport.clientWidth)viewport.scrollLeft=Math.max(0,c.offsetLeft-viewport.clientWidth/2);
+ });
  // ---- language (same switch and saved choice as the main site) ----
  const KEY='jc-lang',root=document.documentElement,q=new URLSearchParams(location.search);let lang='en';
  function pick(){let l=q.get('lang');if(l==='ar'||l==='en')return l;try{l=localStorage.getItem(KEY)}catch(e){}if(l==='ar'||l==='en')return l;return /^ar/i.test(navigator.language||'')?'ar':'en'}
