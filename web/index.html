@@ -390,8 +390,8 @@ html[dir=rtl] #chord,html[dir=rtl] #chips,html[dir=rtl] #sub,html[dir=rtl] #voic
   .wapp .lead{display:none}
   .wapp .tool{display:flex;flex-direction:column;padding:9px 11px;border-radius:12px}
   .wapp .tool .bar{order:1}
-  .wapp .tool #kbView{order:2}
-  .wapp .tool .read{order:3;margin-top:8px}
+  .wapp .tool .read{order:2;margin-top:0}
+  .wapp .tool #kbView{order:3}
   .wapp .tool #hint{order:4}
   .wapp .bar{gap:5px 8px;margin:0 0 7px}
   .wapp .bar select,.wapp .bar button{padding:4px 8px;font-size:12px}
@@ -402,13 +402,27 @@ html[dir=rtl] #chord,html[dir=rtl] #chips,html[dir=rtl] #sub,html[dir=rtl] #voic
   .chip{min-width:28px;padding:2px 5px}
   .chip b{font-size:12px}.chip small{font-size:8px}
   #sub,#voic{font-size:10px;margin-top:3px;min-height:14px}
-  #staffw svg{display:block;max-width:100%;height:103px}
+  #staffw svg{display:block;max-width:100%;height:91px}
   .wapp .staffp{padding:0 4px}
   #kbView{margin-top:7px}
-  #kb,#kb .w{height:100px!important}
+  #kb,#kb .w{height:94px!important}
   #kb .b{height:63px!important}
   #kb .w small{font-size:7px}
   .wapp #hint{font-size:10px;margin-top:5px}
+}
+
+
+.kbZoom{display:flex;gap:4px;align-items:center;white-space:nowrap}
+.kbZoom span{font-size:12px;font-weight:700;min-width:66px;text-align:center;color:var(--mu)}
+.kbZoom button{min-width:30px;padding:5px 7px}
+.kbZoom button:disabled{opacity:.45;cursor:default}
+.kbZoom button[hidden]{display:none}
+#kbView.zoomed #kb{width:var(--kb-zoom-width);min-width:0}
+#kbView.zoomed:not(.tactile){overflow-x:hidden}
+@media(pointer:coarse) and (orientation:portrait) and (max-width:860px){.kbZoom{display:none}}
+@media(pointer:coarse) and (orientation:landscape) and (max-height:620px){
+ .wapp .kbZoom button{min-width:25px;padding-inline:5px}
+ .wapp .kbZoom span{font-size:10px;min-width:54px}
 }
 
 </style>
@@ -444,6 +458,13 @@ html[dir=rtl] #chord,html[dir=rtl] #chips,html[dir=rtl] #sub,html[dir=rtl] #voic
     <label><span data-ar="مستوى الصوت">Volume</span><input id="vol" type="range" min="0" max="100" value="80"></label>
     <button type="button" id="bAcc" title="Flats / sharps">♭</button>
     <span class="sp"></span>
+    <div class="kbZoom" role="group" aria-label="Keyboard zoom">
+      <button type="button" id="kbPrev" aria-label="Previous octave" title="Previous octave" hidden>&lsaquo;</button>
+      <button type="button" id="kbOut" aria-label="Zoom out" title="Zoom out" disabled>&minus;</button>
+      <span id="kbZoomLabel" aria-live="polite">88 keys</span>
+      <button type="button" id="kbIn" aria-label="Zoom in" title="Zoom in">+</button>
+      <button type="button" id="kbNext" aria-label="Next octave" title="Next octave" hidden>&rsaquo;</button>
+    </div>
     <button type="button" id="bHold" data-ar="ثبّت الكورد">Hold chord</button>
     <button type="button" id="bClr" data-ar="مسح">Clear</button>
    </div>
@@ -904,12 +925,54 @@ function voicingOf(mm){
   const c=viewport.querySelector('[data-m="60"]');
   if(c&&viewport.scrollWidth>viewport.clientWidth)viewport.scrollLeft=Math.max(0,c.offsetLeft-viewport.clientWidth/2);
  });
+
+ // Optional keyboard zoom: full range initially, then 4 or 3 octaves with octave navigation.
+ let zoomLevel=0;
+ const zoomIn=$('kbIn'),zoomOut=$('kbOut'),prev=$('kbPrev'),next=$('kbNext'),zoomLabel=$('kbZoomLabel');
+ const zoomPortrait=matchMedia('(pointer:coarse) and (orientation:portrait) and (max-width:860px)');
+ viewport.classList.toggle('tactile',coarse);
+ function zoomText(){
+   const ar=document.documentElement.lang==='ar';
+   zoomLabel.textContent=zoomLevel?([0,4,3][zoomLevel]+(ar?' أوكتافات':' octaves')):(ar?'٨٨ مفتاح':'88 keys');
+   for(const [b,en,arabic] of [[zoomIn,'Zoom in','كبّر الكيبورد'],[zoomOut,'Zoom out','صغّر الكيبورد'],[prev,'Previous octave','أوكتاف لورا'],[next,'Next octave','أوكتاف لقدّام']]){
+     b.title=ar?arabic:en;b.setAttribute('aria-label',b.title)
+   }
+ }
+ function zoomArrows(){
+   prev.disabled=viewport.scrollLeft<=1;
+   next.disabled=viewport.scrollLeft>=viewport.scrollWidth-viewport.clientWidth-1;
+ }
+ function setKeyboardZoom(level){
+   zoomLevel=Math.max(0,Math.min(2,level));
+   viewport.classList.toggle('zoomed',!!zoomLevel);
+   if(zoomLevel){
+     const octaveCount=[0,4,3][zoomLevel];
+     viewport.style.setProperty('--kb-zoom-width',(100*52/(7*octaveCount))+'%');
+     const c=viewport.querySelector('[data-m="60"]');
+     viewport.scrollLeft=Math.max(0,c.offsetLeft-viewport.clientWidth/2);
+   }else viewport.scrollLeft=0;
+   zoomIn.disabled=zoomLevel===2;zoomOut.disabled=zoomLevel===0;
+   prev.hidden=next.hidden=!zoomLevel;
+   zoomText();zoomArrows();
+ }
+ function shiftKeyboard(dir){viewport.scrollLeft+=dir*kb.clientWidth*7/52;zoomArrows();}
+ zoomIn.onclick=()=>setKeyboardZoom(zoomLevel+1);
+ zoomOut.onclick=()=>setKeyboardZoom(zoomLevel-1);
+ prev.onclick=()=>shiftKeyboard(-1);
+ next.onclick=()=>shiftKeyboard(1);
+ viewport.addEventListener('scroll',zoomArrows,{passive:true});
+ zoomPortrait.addEventListener('change',()=>{if(zoomPortrait.matches&&zoomLevel){
+   setKeyboardZoom(0);
+   const c=viewport.querySelector('[data-m="60"]');
+   viewport.scrollLeft=Math.max(0,c.offsetLeft-viewport.clientWidth/2)
+ }});
+
  // ---- language (same switch and saved choice as the main site) ----
  const KEY='jc-lang',root=document.documentElement,q=new URLSearchParams(location.search);let lang='en';
  function pick(){let l=q.get('lang');if(l==='ar'||l==='en')return l;try{l=localStorage.getItem(KEY)}catch(e){}if(l==='ar'||l==='en')return l;return /^ar/i.test(navigator.language||'')?'ar':'en'}
  function apply(l){lang=l;root.lang=l;root.dir=l==='ar'?'rtl':'ltr';
   document.querySelectorAll('[data-ar]').forEach(e=>{if(e.__en===undefined)e.__en=e.innerHTML;e.innerHTML=l==='ar'?e.getAttribute('data-ar'):e.__en});
-  $('langBtn').textContent=l==='ar'?'English':'عربي'}
+  $('langBtn').textContent=l==='ar'?'English':'عربي';zoomText()}
  apply(pick());
  $('langBtn').onclick=()=>{const l=lang==='ar'?'en':'ar';apply(l);try{localStorage.setItem(KEY,l)}catch(e){}};
  // ---- ads ----
