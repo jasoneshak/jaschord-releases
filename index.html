@@ -309,8 +309,24 @@ html[dir=rtl] .studio-links a::after{transform:translateY(-1px) rotate(-45deg)}
 .studio-topic .studio-return{display:inline-block;color:var(--c2);font-size:14px;font-weight:600;text-underline-offset:4px;margin-top:20px;padding:6px 0}
 .studio-figure{border:1px solid var(--bd);border-radius:13px;overflow:hidden;background:#13191f;box-shadow:0 16px 42px #0003}
 .studio-figure:hover{border-color:#76b0ee}
-.studio-figure span{display:flex;align-items:center;justify-content:center;gap:8px;font-size:14px;font-weight:600;padding:9px 12px}
-.studio-figure span:before{content:"";width:16px;height:16px;background:center/contain no-repeat url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' stroke='%238dbffb' stroke-width='2' fill='none'%3E%3Ccircle cx='10' cy='10' r='7'/%3E%3Cpath d='M15 15l6 6M6 10h8m-4-4v8'/%3E%3C/svg%3E")}
+/* Full screenshot stays clickable without a caption strip. */
+.studio-figure{position:relative;overflow:visible}
+.studio-figure img{border-radius:inherit}
+.studio-figure span{position:absolute;width:1px;height:1px;padding:0;margin:-1px;overflow:hidden;clip-path:inset(50%);white-space:nowrap}
+.studio-figure::after{content:"";position:absolute;inset-block-end:-4px;inset-inline-end:-4px;width:25px;height:25px;box-sizing:border-box;border:1px solid #6484a5;border-radius:7px;background:#151e2a center/14px no-repeat url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='%23d2e6ff' stroke-width='2.3' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='M8 3H3v5m13-5h5v5M3 16v5h5m13-5v5h-5'/%3E%3C/svg%3E");pointer-events:none;opacity:.55;transition:opacity .16s ease}
+.studio-figure:is(:hover,:focus-visible)::after{opacity:1}
+@media(hover:none){.studio-figure::after{opacity:1}}
+@media(prefers-reduced-motion:reduce){.studio-figure::after{transition:none}}
+@supports ((-webkit-background-clip:text) or (background-clip:text)){
+ #features .studio-topic :is(h3,h4){background:linear-gradient(105deg,#8dbffb,#55c5f5);-webkit-background-clip:text;background-clip:text;color:transparent}
+}
+@media(forced-colors:active){
+ #features .studio-topic :is(h3,h4){background:none;color:CanvasText}
+}
+@media(min-width:961px){
+ header.hero.studio-night{padding-top:clamp(17px,2.1vh,24px)}
+ header.hero.studio-night .studio-logo{display:block;width:clamp(160px,14vw,202px);margin:0 auto clamp(9px,1.3vh,14px)}
+}
 #studio-zoom{margin:auto;width:fit-content;max-width:96vw;max-height:96vh;max-height:96dvh;background:#10151b;border:1px solid #41516a;color:var(--tx);border-radius:12px}
 #studio-zoom::backdrop{background:#05080ce8}
 #studio-zoom header{display:flex;align-items:center;justify-content:space-between;gap:10px;padding:8px 12px}
@@ -558,6 +574,10 @@ body>section#egypt{padding-top:clamp(26px,5vw,58px)}
       <p data-ar="افتح ملف صوت أو فيديو وحدّد الجزء اللي محتاجه. حوّل عزف البيانو لنوتة وملف MIDI، أو استخدم تحليل الأغنية عشان تتابع تغييرات الكوردات.">Open an audio or video file and select a passage. Transcribe a piano performance into notation and MIDI, or use the song analysis to follow the chord changes.</p><a href="studio/transcribe-input.webp" class="studio-input" aria-haspopup="dialog">
         <img src="studio/transcribe-input.webp" width="1920" height="1245" loading="lazy" alt="Transcribe with a recording loaded and Solo piano selected" data-ar-alt="موجة التسجيل الصوتي مع اختيار تفريغ البيانو المنفرد">
         <span data-ar="عرض إعدادات التفريغ">View recording setup</span>
+      </a>
+      <a href="studio/transcribe-tiles.webp" class="studio-input" aria-haspopup="dialog">
+        <img src="studio/transcribe-tiles.webp" width="2160" height="1350" loading="lazy" decoding="async" alt="Piano Tiles playback of a transcribed recording in JasChord" data-ar-alt="عرض Piano Tiles أثناء تشغيل تسجيل بعد تفريغه في جاسكورد">
+        <span data-ar="عرض Piano Tiles">View Piano Tiles</span>
       </a>
       <p data-ar="ابدأ بجملة قصيرة. شغّلها وتابع المفاتيح اللي بتنور، وقارن النتيجة بالتسجيل الأصلي. راجع النغمات وعدّل اللي محتاج تصحيح قبل التصدير.">Start with a short phrase. Play it back and follow the highlighted keys, compare the result with the recording, then edit any missed notes before exporting.</p>
       <a class="studio-return" href="#studio-tools" data-ar="↑ رجوع لكل الأدوات">↑ All tools</a>
