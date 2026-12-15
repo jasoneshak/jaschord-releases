@@ -1,5 +1,27 @@
 {
-  "android": { "version": "1.0.1", "url": "https://github.com/jasoneshak/jaschord-releases/releases/latest/download/JasChord.apk", "notes": [] },
-  "win":     { "version": "1.1.0", "url": "https://jaschord.com/", "notes": ["New Practice Studio: 13 seventh-chord types, extended and altered chords, sus2/sus4 triads", "Scale practice with live correction", "My Practice: build your own exercises", "Chord Finder: type any chord, hear it and see pro voicings", "Export your progression to iReal Pro"] },
-  "mac":     { "version": "1.1.0", "url": "https://jaschord.com/", "notes": ["New Practice Studio: 13 seventh-chord types, extended and altered chords, sus2/sus4 triads", "Scale practice with live correction", "My Practice: build your own exercises", "Chord Finder: type any chord, hear it and see pro voicings", "Export your progression to iReal Pro"] }
+ "android": {
+  "version": "1.0.1",
+  "url": "https://github.com/jasoneshak/jaschord-releases/releases/latest/download/JasChord.apk",
+  "notes": []
+ },
+ "win": {
+  "version": "1.2.0",
+  "url": "https://jaschord.com/",
+  "notes": [
+   "Backing band in Charts: piano, bass, guitar, drums and percussion in 13 styles, with a Mixer",
+   "Metronome button in Sheet music, Transcribe, Stems and Charts",
+   "Transcribe: piano recordings to sheet music, MIDI and lit keys",
+   "Stems: split any song and practise with parts muted",
+   "Full sheet music editor and multi-page scores",
+   "Updates and new features now install inside JasChord"
+  ]
+ },
+ "mac": {
+  "version": "1.2.0",
+  "url": "https://jaschord.com/",
+  "notes": [
+   "Backing band in Charts: piano, bass, guitar, drums and percussion in 13 styles, with a Mixer",
+   "Metronome button in Charts"
+  ]
+ }
 }
