@@ -1,0 +1,229 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>JasChord Web · free online chord finder with MIDI keyboard</title>
+<meta name="description" content="Play on your MIDI keyboard or tap the keys and see the chord name and the notes on the staff instantly. Free, in your browser. By Jason Eshak.">
+<link rel="canonical" href="https://jaschord.com/web/">
+<!--@ICON@-->
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&family=Cairo:wght@400;500;600;700;800&display=swap" rel="stylesheet">
+<!--@SITESTYLE@-->
+<style>
+/*@FONT@*/
+:root{--root:#d97706;--ink:#161a24;--line:rgba(22,26,36,.55)}
+nav ul a.on{color:var(--tx);font-weight:700}
+.wapp{padding:28px 0 20px}
+.wapp h1{font-size:clamp(30px,4.4vw,46px);margin-bottom:8px}
+.wapp .lead{color:var(--mu);font-size:17px;margin-bottom:20px;max-width:720px}
+.wgrid{display:grid;grid-template-columns:minmax(0,1fr);gap:24px;align-items:start}
+@media(min-width:1340px){.ads-on .wgrid.side{grid-template-columns:minmax(0,1fr) 300px}}
+.tool{background:var(--bg2);border:1px solid var(--bd);border-radius:22px;padding:22px;box-shadow:0 30px 80px rgba(109,74,224,.12),0 8px 30px rgba(20,24,40,.08)}
+.bar{display:flex;flex-wrap:wrap;gap:10px;align-items:center;margin-bottom:16px}
+.bar label{display:flex;align-items:center;gap:8px;font-size:14px;color:var(--mu)}
+.bar select,.bar button{font:inherit;font-size:14px;padding:7px 12px;border-radius:10px;border:1px solid var(--bd);background:var(--glass);color:var(--tx);cursor:pointer}
+.bar button.on{background:var(--grad);color:#fff;border-color:transparent}
+.bar input[type=range]{width:90px;accent-color:var(--c1)}
+.bar .sp{flex:1}
+.dot{width:9px;height:9px;border-radius:50%;background:#9aa1b0;flex:none}
+.dot.ok{background:#10b981;box-shadow:0 0 10px #10b981}
+.dot.busy{background:#f59e0b;box-shadow:0 0 10px #f59e0b}
+.mnote{display:none;margin:0 0 14px;padding:10px 14px;border-radius:12px;background:rgba(217,119,6,.09);border:1px solid rgba(217,119,6,.3);font-size:14px;color:var(--tx)}
+.mnote.on{display:block}
+.read{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1.2fr);gap:18px;align-items:center}
+@media(max-width:860px){.read{grid-template-columns:1fr}}
+#chord{font-size:clamp(46px,7.5vw,88px);font-weight:800;letter-spacing:-2.5px;line-height:1.08;margin:6px 0 10px;background:var(--grad);-webkit-background-clip:text;background-clip:text;color:transparent;word-break:break-word;direction:ltr;text-align:left;min-height:1.1em}
+html[dir=rtl] #chord,html[dir=rtl] #chips,html[dir=rtl] #sub,html[dir=rtl] #voic{direction:ltr;text-align:left}
+#chips{display:flex;gap:8px;flex-wrap:wrap;min-height:46px}
+.chip{display:flex;flex-direction:column;align-items:center;min-width:46px;padding:6px 10px;border-radius:10px;background:var(--glass);border:1px solid var(--bd)}
+.chip b{font-size:16px}.chip small{font-size:10px;color:var(--mu)}
+.chip.r{border-color:var(--root);box-shadow:0 0 14px -4px var(--root)}.chip.r b{color:var(--root)}
+#sub{margin-top:10px;color:var(--mu);font-size:13px;min-height:18px}
+#voic{margin-top:8px;min-height:22px;font-size:13px;color:var(--mu)}
+#voic b{display:inline-block;padding:3px 10px;border-radius:999px;background:var(--grad);color:#fff;font-weight:700;margin-right:8px}
+#voic i{font-style:normal}
+.staffp{background:#fff;border:1px solid var(--bd);border-radius:16px;padding:4px 6px;direction:ltr}
+#staffw{overflow-x:auto;overflow-y:hidden}
+.smufl{font-family:'BravuraJC'!important;font-size:40px;fill:var(--ink)}
+.sl{stroke:var(--line);stroke-width:1.2}.lg{stroke:var(--line);stroke-width:1.5}
+.cs{fill:var(--ink);font-size:15px;font-weight:700;font-family:Inter,sans-serif}
+.ghost{opacity:.55}.colbg{fill:transparent}
+.kbw{margin-top:18px;direction:ltr}
+#kb{position:relative;height:170px;user-select:none;-webkit-user-select:none;touch-action:none}
+@media(max-width:700px){#kb{height:150px}#kb .w{height:150px!important}#kb .b{height:92px!important}}
+.w{position:absolute;top:0;height:170px;background:linear-gradient(#fdfdfe,#e6e9f0);border:1px solid #8e97a8;border-radius:0 0 6px 6px;transition:background .06s;cursor:pointer}
+.w small{position:absolute;bottom:4px;left:0;right:0;text-align:center;font-size:9px;color:#6b7385;pointer-events:none}
+.b{position:absolute;top:0;height:104px;background:linear-gradient(#2a2f3c,#0b0d13);border-radius:0 0 5px 5px;z-index:2;box-shadow:0 4px 8px rgba(0,0,0,.35);cursor:pointer}
+.w.a,.b.a{background:var(--c1)!important;box-shadow:none!important}
+.w.r,.b.r{background:var(--root)!important;box-shadow:none!important}
+.w.a,.w.r{border-color:#4a5163}
+.w.su,.b.su{background:#f59e0b!important}
+.hint{margin-top:10px;font-size:13px;color:var(--mu)}
+.hint kbd{font:600 12px Inter,sans-serif;padding:1px 6px;border:1px solid var(--bd);border-radius:6px;background:var(--glass)}
+/* get the app */
+.more{margin-top:34px;display:grid;grid-template-columns:1fr 1fr;gap:20px}
+@media(max-width:860px){.more{grid-template-columns:1fr}}
+.more .card h3{font-size:24px;margin-bottom:8px}
+.more .card p{margin-bottom:18px}
+.more .dlrow{margin-top:0;gap:10px}
+.more .btn{padding:11px 18px;font-size:15px}
+/* ads: fixed reserved boxes, never over the keyboard, never shift it */
+.adslot{display:none;margin:0 auto;overflow:hidden;text-align:center;position:relative}
+.ads-on .adslot{display:block}
+.adslot.top{width:100%;max-width:970px;height:100px;margin:14px auto 0}
+.adslot.bot{width:100%;max-width:970px;height:280px;margin:40px auto 0}
+.adslot.sidead{width:300px;height:600px}
+.sidecol{position:sticky;top:90px;display:none}
+@media(min-width:1340px){.ads-on .sidecol{display:block}}
+@media(max-width:700px){.adslot.top{height:60px}.adslot.bot{height:250px}}
+.adslot.ph{border:1px dashed rgba(30,35,50,.25);border-radius:12px;background:repeating-linear-gradient(45deg,transparent 0 12px,rgba(30,35,50,.03) 12px 24px)}
+.adslot.ph::after{content:attr(data-ph);position:absolute;inset:0;display:grid;place-items:center;font-size:13px;color:var(--mu)}
+.adlab{font-size:11px;color:var(--mu);text-align:center;letter-spacing:.08em;text-transform:uppercase;margin:4px 0 2px;display:none}
+.ads-on .adlab{display:block}
+/* cookie notice */
+#ck{position:fixed;left:16px;right:16px;bottom:16px;z-index:50;max-width:620px;margin:0 auto;display:none;gap:14px;align-items:center;background:var(--bg2);border:1px solid var(--bd);border-radius:14px;padding:14px 16px;box-shadow:0 12px 40px rgba(20,24,40,.18);font-size:14px}
+#ck.on{display:flex}#ck p{flex:1;color:var(--mu)}#ck a{color:var(--c1)}
+#ck .btn{padding:9px 16px;font-size:14px;cursor:pointer}
+</style>
+</head>
+<body>
+<!--@DEFS@-->
+<nav><div class="wrap">
+ <a href="/" aria-label="JasChord home"><!--@LOGO@--></a>
+ <div class="navr"><ul>
+  <li><a href="/#features" data-ar="المميزات">Features</a></li>
+  <li><a href="/#pricing" data-ar="الأسعار">Pricing</a></li>
+  <li><a href="/#free" data-ar="النسخة المجانية">Free</a></li>
+  <li><a class="on" href="/web/" data-ar="JasChord Web">JasChord Web</a></li>
+  <li><a class="btn p" href="/#pricing" data-ar="احصل عليه">Get JasChord</a></li>
+ </ul><button type="button" class="lang" id="langBtn">عربي</button></div>
+</div></nav>
+
+<div class="wrap">
+ <div class="adlab" data-ar="إعلان">Advertisement</div>
+ <div class="adslot top" data-slot="top" data-ph="Ad space · 728 × 90 / responsive"></div>
+</div>
+
+<section class="wapp"><div class="wrap">
+ <h1 data-ar="JasChord <span class=&quot;gt&quot;>Web</span>">JasChord <span class="gt">Web</span></h1>
+ <p class="lead" data-ar="اعزف على كيبورد MIDI أو اضغط على المفاتيح، وشوف اسم الكورد والنوتة فورًا. مجانًا، من المتصفح.">Play your MIDI keyboard or tap the keys, and see the chord name and the notes on the staff instantly. Free, right in your browser.</p>
+ <div class="wgrid side">
+  <div class="tool">
+   <div class="mnote" id="mnote" data-ar="كيبورد الـ MIDI بيشتغل في Chrome أو Edge على الكمبيوتر. هنا تقدر تعزف بالماوس أو باللمس على الكيبورد اللي تحت.">MIDI keyboards work in Chrome or Edge on a computer. Here you can still play with the mouse or by touch on the keyboard below.</div>
+   <div class="bar">
+    <label><span class="dot" id="dot"></span><select id="dev" aria-label="MIDI input"><option>No MIDI device</option></select></label>
+    <label><span data-ar="الصوت">Sound</span><select id="snd"><option value="piano" data-ar="بيانو">Piano</option><option value="synth" data-ar="سينث">Synth</option><option value="off" data-ar="بدون صوت">Off</option></select></label>
+    <label><span data-ar="مستوى الصوت">Volume</span><input id="vol" type="range" min="0" max="100" value="80"></label>
+    <button type="button" id="bAcc" title="Flats / sharps">♭</button>
+    <span class="sp"></span>
+    <button type="button" id="bHold" data-ar="ثبّت الكورد">Hold chord</button>
+    <button type="button" id="bClr" data-ar="مسح">Clear</button>
+   </div>
+   <div class="read">
+    <div><div id="chord">—</div><div id="chips"></div><div id="sub"></div><div id="voic"></div></div>
+    <div class="staffp"><div id="staffw"></div></div>
+   </div>
+   <div class="kbw"><div id="kb"></div></div>
+   <p class="hint" id="hint" data-ar="بدون كيبورد؟ استخدم مفاتيح الكمبيوتر <kbd>A</kbd> <kbd>W</kbd> <kbd>S</kbd> <kbd>E</kbd> <kbd>D</kbd>… أو فعّل «ثبّت الكورد» واضغط النوتات واحدة واحدة.">No keyboard? Use your computer keys <kbd>A</kbd> <kbd>W</kbd> <kbd>S</kbd> <kbd>E</kbd> <kbd>D</kbd>… or turn on “Hold chord” and tap the notes one by one.</p>
+   <div hidden><span id="pStat"></span><div id="logDurW"><select id="logDur"></select></div><div id="smode"></div><input type="checkbox" id="mRel"><span id="lnk"><span></span></span><button id="lnkInst"></button><button id="bUnlock"></button></div>
+  </div>
+  <aside class="sidecol"><div class="adlab" data-ar="إعلان">Advertisement</div><div class="adslot sidead" data-slot="side" data-ph="Ad space · 300 × 600"></div></aside>
+ </div>
+
+ <div class="more">
+  <div class="card">
+   <span class="tag" data-ar="مجاني">Free</span>
+   <h3 data-ar="JasChord Free للكمبيوتر">JasChord Free for your computer</h3>
+   <p data-ar="نفس قراءة الكورد بدون متصفح، مع السكيلز والـ Chord finder. مجاني للأبد على ويندوز وماك.">The same chord reader without a browser, plus Scales and the Chord finder. Free forever on Windows and Mac.</p>
+   <div class="dlrow">
+    <a class="btn p" href="https://github.com/jasoneshak/jaschord-releases/releases/latest/download/JasChord-Free-Setup.exe" data-ar="حمّل لويندوز">Download for Windows</a>
+    <a class="btn p" href="https://github.com/jasoneshak/jaschord-releases/releases/latest/download/JasChord-Free-mac.dmg" data-ar="حمّل لماك">Download for Mac</a>
+   </div>
+  </div>
+  <div class="card plan best">
+   <span class="tag" data-ar="النسخة الكاملة">Full version</span>
+   <h3 data-ar="JasChord الكامل">The full JasChord</h3>
+   <p data-ar="Sheet music وTranscribe وStems وCharts مع الباند، والتصدير، وكل الأدوات وأكتر. تجربة 7 أيام بدون بطاقة.">Sheet music, Transcribe, Stems, Charts with the backing band, exports, all this and more. 7-day trial, no card.</p>
+   <div class="dlrow">
+    <a class="btn p" href="/#pricing" data-ar="اشترِ النسخة الكاملة">Buy the full version</a>
+    <a class="btn" href="/#features" data-ar="شوف المميزات">See all features</a>
+   </div>
+  </div>
+ </div>
+
+ <div class="adlab" style="margin-top:40px" data-ar="إعلان">Advertisement</div>
+ <div class="adslot bot" data-slot="bottom" data-ph="Ad space · responsive"></div>
+</div></section>
+
+<footer><div class="wrap">
+ <span data-ar="© 2026 Jason Eshak Music. جميع الحقوق محفوظة.">© 2026 Jason Eshak Music. All rights reserved.</span>
+ <a class="sup" href="mailto:support@jaschord.com" data-ar="الدعم: support@jaschord.com">Support: support@jaschord.com</a>
+ <a class="sup" href="/privacy.html" data-ar="الخصوصية">Privacy Policy</a>
+ <a class="sup" href="/terms.html" data-ar="الشروط">Terms of Use</a>
+</div></footer>
+
+<div id="ck" role="dialog" aria-live="polite"><p data-ar="الصفحة دي بتستخدم كوكيز للإعلانات من Google. <a href=&quot;/privacy.html#web&quot;>اعرف أكتر</a>">This page uses cookies for ads by Google. <a href="/privacy.html#web">Learn more</a></p><button type="button" class="btn p" id="ckOk" data-ar="تمام">OK</button></div>
+
+<script>
+// ===== Ads (Google AdSense). Fill in after AdSense approves jaschord.com =====
+// client: "ca-pub-XXXXXXXXXXXXXXXX"; slots: the ad unit IDs made in AdSense.
+const ADS={client:'',slots:{top:'',side:'',bottom:''}};
+// keyboard range: full 88 keys on big screens, fewer on phones (MIDI outside is still read)
+const KBW=Math.min(innerWidth,screen.width||innerWidth),KBLO=KBW<700?48:KBW<1100?36:21,KBHI=KBW<700?84:KBW<1100?96:108;
+</script>
+<script>
+/*@APPCODE@*/
+</script>
+<script>
+(function(){
+ // ---- web-only glue around the app code ----
+ const hasMidi=!!navigator.requestMIDIAccess;
+ if(!hasMidi)$('mnote').classList.add('on');
+ // the app keeps the last chord after release only when holdChord is on
+ const coarse=matchMedia('(pointer:coarse)').matches;
+ let hold=coarse;const bH=$('bHold');
+ function setHold(v){hold=v;holdChord=v;bH.classList.toggle('on',v);if(!v){held.clear();sust.clear();view=[];gesture=false;render()}}
+ bH.onclick=()=>setHold(!hold);
+ // Hold mode: a tap adds a key to the chord, a second tap removes it (lets touch screens build chords)
+ $('kb').parentNode.addEventListener('pointerdown',e=>{if(!hold)return;const t=e.target.closest('#kb [data-m]');if(!t)return;e.stopPropagation();e.preventDefault();const m=+t.dataset.m;
+  if(held.has(m)){held.delete(m);sust.delete(m);vOff(m)}else{held.add(m);sust.add(m);blip(m,900)}
+  kbIn=true;view=eff();gesture=view.length>0;render()},true);
+ $('bClr').onclick=()=>{held.clear();sust.clear();voices.forEach((h,m)=>vOff(m));view=[];gesture=false;render()};
+ $('snd').onchange=e=>{sndMode=e.target.value;if(sndMode==='piano'&&ac)loadPiano()};
+ $('vol').oninput=e=>{if(master)master.gain.value=e.target.value/100};
+ const bA=$('bAcc');bA.onclick=()=>{useFlats=!useFlats;bA.textContent=useFlats?'♭':'♯';render()};
+ setHold(hold);
+ render();
+ // centre the keyboard view on middle C
+ // ---- language (same switch and saved choice as the main site) ----
+ const KEY='jc-lang',root=document.documentElement,q=new URLSearchParams(location.search);let lang='en';
+ function pick(){let l=q.get('lang');if(l==='ar'||l==='en')return l;try{l=localStorage.getItem(KEY)}catch(e){}if(l==='ar'||l==='en')return l;return /^ar/i.test(navigator.language||'')?'ar':'en'}
+ function apply(l){lang=l;root.lang=l;root.dir=l==='ar'?'rtl':'ltr';
+  document.querySelectorAll('[data-ar]').forEach(e=>{if(e.__en===undefined)e.__en=e.innerHTML;e.innerHTML=l==='ar'?e.getAttribute('data-ar'):e.__en});
+  $('langBtn').textContent=l==='ar'?'English':'عربي'}
+ apply(pick());
+ $('langBtn').onclick=()=>{const l=lang==='ar'?'en':'ar';apply(l);try{localStorage.setItem(KEY,l)}catch(e){}};
+ // ---- ads ----
+ const show=q.get('ads')==='show';
+ if(ADS.client){
+  document.body.classList.add('ads-on');
+  const s=document.createElement('script');s.async=true;s.crossOrigin='anonymous';
+  s.src='https://pagead2.googlesyndication.com/pagead/js/adsbygoogle.js?client='+encodeURIComponent(ADS.client);document.head.appendChild(s);
+  document.querySelectorAll('.adslot').forEach(el=>{const id=ADS.slots[el.dataset.slot];if(!id){el.remove();return}
+   if(el.dataset.slot==='side'&&!matchMedia('(min-width:1340px)').matches){el.remove();return}
+   const ins=document.createElement('ins');ins.className='adsbygoogle';ins.style.display='block';
+   ins.style.width='100%';ins.style.height='100%';ins.setAttribute('data-ad-client',ADS.client);ins.setAttribute('data-ad-slot',id);
+   el.appendChild(ins);(window.adsbygoogle=window.adsbygoogle||[]).push({})});
+  let ok=null;try{ok=localStorage.getItem('jc-ck')}catch(e){}
+  if(!ok)$('ck').classList.add('on');
+  $('ckOk').onclick=()=>{$('ck').classList.remove('on');try{localStorage.setItem('jc-ck','1')}catch(e){}};
+ }else if(show){
+  document.body.classList.add('ads-on');document.querySelectorAll('.adslot').forEach(el=>el.classList.add('ph'));
+  $('ck').classList.add('on');$('ckOk').onclick=()=>$('ck').classList.remove('on');
+ }
+})();
+</script>
+</body>
+</html>
