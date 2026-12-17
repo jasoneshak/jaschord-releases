@@ -324,7 +324,7 @@ html[dir=rtl] #chord,html[dir=rtl] #chips,html[dir=rtl] #sub,html[dir=rtl] #voic
 #voic i{font-style:normal}
 .staffp{background:#fff;border:1px solid var(--bd);border-radius:16px;padding:4px 6px;direction:ltr}
 #staffw{overflow-x:auto;overflow-y:hidden}
-.soundUnlock:not([hidden]){display:block;margin:0 0 12px;padding:8px 13px;border:1px solid #416592;border-radius:8px;background:#19283b;color:#daebff;font:inherit;font-weight:650;cursor:pointer}
+.midiAudioHint{margin:0}.midiAudioHint:not(:empty){margin-block-end:12px}
 .smufl{font-family:'BravuraJC'!important;font-size:40px;fill:var(--ink)}
 .sl{stroke:var(--line);stroke-width:1.2}.lg{stroke:var(--line);stroke-width:1.5}
 .cs{fill:var(--ink);font-size:15px;font-weight:700;font-family:Inter,sans-serif}
@@ -475,7 +475,7 @@ html[dir=rtl] #chord,html[dir=rtl] #chips,html[dir=rtl] #sub,html[dir=rtl] #voic
    <div id="kbView" class="kbw" tabindex="0" role="region" aria-label="88-key piano keyboard, A0 to C8"><div id="kb"></div></div>
    <p class="hint kbSwipe" data-ar="اسحب يمين وشمال للوصول للـ٨٨ مفتاح، من A0 لحد C8.">Swipe to reach all 88 keys, from A0 to C8.</p>
    <p class="hint" id="hint" data-ar="بدون كيبورد؟ استخدم مفاتيح الكمبيوتر <kbd>A</kbd> <kbd>W</kbd> <kbd>S</kbd> <kbd>E</kbd> <kbd>D</kbd>… أو فعّل «ثبّت الكورد» واضغط النوتات واحدة واحدة.">No keyboard? Use your computer keys <kbd>A</kbd> <kbd>W</kbd> <kbd>S</kbd> <kbd>E</kbd> <kbd>D</kbd>… or turn on “Hold chord” and tap the notes one by one.</p>
-   <button type="button" id="bUnlock" class="soundUnlock" data-ar="شغّل الصوت">Enable sound</button>
+   <p class="hint midiAudioHint" id="midiAudioHint" role="status"></p>
    <div hidden><span id="pStat"></span><div id="logDurW"><select id="logDur"></select></div><div id="smode"></div><input type="checkbox" id="mRel"><span id="lnk"><span></span></span><button id="lnkInst"></button></div>
   </div>
   <aside class="sidecol"><div class="adlab" data-ar="إعلان">Advertisement</div><div class="adslot sidead" data-slot="side" data-ph="Ad space · 300 × 600"></div></aside>
@@ -606,11 +606,25 @@ function makeIR(ctx,sec){const sr=ctx.sampleRate,n=Math.max(8,Math.floor(sr*sec)
 function applyRoom(){if(!rvConv)return;const r=ROOMS[ROOM]||ROOMS.small;if(r.sec){rvConv.buffer=makeIR(ac,r.sec)}rvOut.gain.value=r.wet}
 
 const PS={buf:{},loaded:0,failed:0,state:'idle',total:30};
-function audio(){if(!ac){ac=mkCtx();const c=ac.createDynamicsCompressor();master=ac.createGain();master.gain.value=$('vol').value/100;master.connect(c);c.connect(ac.destination);recDest=ac.createMediaStreamDestination();c.connect(recDest);rvConv=ac.createConvolver();rvOut=ac.createGain();master.connect(rvConv);rvConv.connect(rvOut);rvOut.connect(c);applyRoom();ac.onstatechange=chk}
- if(ac.state!=='running')ac.resume().then(chk).catch(()=>{});chk();return ac}
-function chk(){const b=$('bUnlock');if(b)b.hidden=sndMode==='off'||ac?.state==='running'}
-function unlock(e){if(e?.target?.closest?.('#bUnlock')&&e.type!=='click')return;audio();loadPiano();if(ac){const o=ac.createOscillator(),g=ac.createGain();g.gain.value=0;o.connect(g);g.connect(ac.destination);o.start();o.stop(ac.currentTime+.01)}}
-['pointerdown','keydown','touchstart','click'].forEach(ev=>addEventListener(ev,unlock,{capture:true}));
+function audio(){if(!ac){ac=mkCtx();const c=ac.createDynamicsCompressor();master=ac.createGain();master.gain.value=$('vol').value/100;master.connect(c);c.connect(ac.destination);recDest=ac.createMediaStreamDestination();c.connect(recDest);rvConv=ac.createConvolver();rvOut=ac.createGain();master.connect(rvConv);rvConv.connect(rvOut);rvOut.connect(c);applyRoom();ac.onstatechange=clearMidiAudioHint}
+ if(ac.state!=='running')ac.resume().catch(()=>{});return ac}
+let midiAudioHintShown=false;
+function midiAudioHintText(){return document.documentElement.lang==='ar'
+  ? 'اعزف نوتة من مفاتيح البيانو على الشاشة علشان تسمع لوحة MIDI.'
+  : 'Play a key on the on-screen piano to hear your MIDI keyboard.'}
+function clearMidiAudioHint(){if(ac?.state==='running'||sndMode==='off')$('midiAudioHint').textContent=''}
+function nudgeMidiAudio(){
+ if(midiAudioHintShown||sndMode==='off'||navigator.userActivation?.hasBeenActive)return;
+ midiAudioHintShown=true;
+ $('midiAudioHint').textContent=midiAudioHintText();
+}
+function unlock(e){
+ if(!e.isTrusted||ac?.state==='running')return;
+ audio();loadPiano();
+ // Start the audio graph from a trusted gesture, including mobile Safari.
+ const o=ac.createOscillator(),g=ac.createGain();g.gain.value=0;o.connect(g);g.connect(ac.destination);o.start();o.stop(ac.currentTime+.01);
+}
+['pointerdown','pointerup','keydown','touchstart','click'].forEach(ev=>addEventListener(ev,unlock,{capture:true}));
 function pStat(){const e=$('pStat');if(!e)return;e.textContent=sndMode!=='piano'?'':PS.state==='idle'?'Piano loads on first click':PS.failed>PS.total/2?'Piano samples unavailable (offline?) – using synth':PS.loaded<PS.total?`Loading piano… ${PS.loaded}/${PS.total}`:'Piano ready ✓'}
 function xhrBuf(u){return new Promise((ok,no)=>{try{const x=new XMLHttpRequest();x.open('GET',u);x.responseType='arraybuffer';x.onload=()=>x.status>=200&&x.status<300&&x.response?.byteLength>1000?ok(x.response):no();x.onerror=no;x.send()}catch(e){no()}})}
 function loadPiano(){
@@ -782,7 +796,7 @@ function midiMsg(m,port){
  let state=midiNotes.get(id);
  if(!state){state={port,keys:new Set(),latched:new Set(),pedal:false};midiNotes.set(id,state)}
  const {keys,latched}=state;
- if(c===0x90&&b>0){keys.add(a);latched.delete(a);if(midiSound&&ac?.state==='running')vOn(a,b/127);inputChange();return}
+ if(c===0x90&&b>0){keys.add(a);latched.delete(a);if(midiSound){if(ac?.state==='running')vOn(a,b/127);else nudgeMidiAudio()}inputChange();return}
  if(c===0x80||c===0x90){if(keys.delete(a)&&state.pedal)latched.add(a)}
  else if(a===64){state.pedal=b>=64;if(!state.pedal)latched.clear()}
  else if(a===120){keys.clear();latched.clear()} // All Sound Off
@@ -937,7 +951,7 @@ function voicingOf(mm){
   if(hold){holdNote(t.m)}else{noteOn(t.m,.75);setTimeout(()=>noteOff(t.m),170)}
  });
  $('bClr').onclick=()=>{held.clear();midiNotes.clear();releaseSilent([]);down.clear();ptr=null;clearTimeout(shrinkT);view=[];gesture=false;render()};
- $('snd').onchange=e=>{sndMode=e.target.value;if(sndMode==='piano'&&ac)loadPiano();chk()};
+ $('snd').onchange=e=>{sndMode=e.target.value;if(sndMode==='piano'&&ac)loadPiano();clearMidiAudioHint()};
  $('vol').oninput=e=>{if(master)master.gain.value=e.target.value/100};
  const bA=$('bAcc');bA.onclick=()=>{useFlats=!useFlats;bA.textContent=useFlats?'♭':'♯';render()};
  setHold(hold);
@@ -993,6 +1007,7 @@ function voicingOf(mm){
  const KEY='jc-lang',root=document.documentElement,q=new URLSearchParams(location.search);let lang='en';
  function pick(){let l=q.get('lang');if(l==='ar'||l==='en')return l;try{l=localStorage.getItem(KEY)}catch(e){}if(l==='ar'||l==='en')return l;return /^ar/i.test(navigator.language||'')?'ar':'en'}
  function apply(l){lang=l;root.lang=l;root.dir=l==='ar'?'rtl':'ltr';
+  if($('midiAudioHint').textContent)$('midiAudioHint').textContent=midiAudioHintText();
   document.querySelectorAll('[data-ar]').forEach(e=>{if(e.__en===undefined)e.__en=e.innerHTML;e.innerHTML=l==='ar'?e.getAttribute('data-ar'):e.__en});
   $('langBtn').textContent=l==='ar'?'English':'عربي';zoomText()}
  apply(pick());
