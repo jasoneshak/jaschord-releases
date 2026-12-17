@@ -103,7 +103,9 @@ details p{color:var(--mu);margin-top:12px;font-size:16px}
 footer{border-top:1px solid var(--bd);padding:40px 0;color:var(--mu);font-size:14px}
 footer .wrap{display:flex;justify-content:space-between;gap:20px;flex-wrap:wrap}
 @media(max-width:900px){
- nav ul li:not(:last-child){display:none}
+ nav ul{gap:12px}
+ nav ul li:not(:last-child):not(.nav-download):not(.nav-web){display:none}
+ nav .nav-download a,nav .nav-web a{font-size:13px;white-space:nowrap}
  .three,.grid,.steps,.price,.split{grid-template-columns:1fr}
  section{padding:76px 0}
  .hero{padding-top:60px}
@@ -430,6 +432,8 @@ body>section#egypt{padding-top:clamp(26px,5vw,58px)}
 .safe a,.eg-link a,.eg-help a,details p a,footer a.sup{color:var(--c2)}
 @media(prefers-reduced-motion:reduce){html{scroll-behavior:auto}.sticky,.btn,.eg .pick{transition:none}}
 
+@media(max-width:560px){nav .wrap{display:grid;grid-template-columns:1fr auto;height:auto;gap:0;padding-block:7px}nav .navr{display:contents}nav ul{grid-column:1/-1;grid-row:2;justify-content:center;gap:12px}nav .lang{grid-column:2;grid-row:1;justify-self:end}}
+@media(max-width:1024px) and (min-width:901px){nav ul{gap:15px}nav ul a{white-space:nowrap}}
 </style>
 <style>ul.bl .plan-pro{display:inline-block;vertical-align:middle;white-space:nowrap;margin-inline-start:.25em;padding:.1em .45em;border:1px solid #4a75aa;border-radius:.32em;background:#1e3855;color:#bedaff;font-size:.68em;line-height:1.25;font-weight:750;text-transform:uppercase}</style>
 </head>
@@ -443,7 +447,8 @@ body>section#egypt{padding-top:clamp(26px,5vw,58px)}
   <li><a href="#reviews" data-ar="آراء المستخدمين" id="navRv">Reviews</a></li>
   <li><a href="#pricing" data-ar="الأسعار">Pricing</a></li>
   <li><a href="#free" data-ar="النسخة المجانية">Free</a></li>
-  <li><a href="#download" data-ar="التحميل">Download</a></li>
+  <li class="nav-download"><a href="#download" data-ar="التحميل">Download</a></li>
+  <li class="nav-web"><a href="/web/" data-ar="JasChord Web">JasChord Web</a></li>
   <li><a href="#faq" data-ar="الأسئلة الشائعة">FAQ</a></li>
   <li><a class="btn p" href="#pricing" data-ar="احصل عليه">Get JasChord</a></li>
  </ul><button type="button" class="lang" id="langBtn">عربي</button></div>
