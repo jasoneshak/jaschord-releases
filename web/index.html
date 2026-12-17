@@ -660,14 +660,14 @@ function inputChange(){
   if(staffMode==='scale')setStaffMode('live');
   if(e.length>=view.length){clearTimeout(shrinkT);view=e}
   else{clearTimeout(shrinkT);shrinkT=setTimeout(()=>{const n=eff();if(n.length>=2){view=n;render()}},220)}
- }else if(gesture){clearTimeout(shrinkT);gesture=false;if(staffMode==='log'&&view.length>=2)commit(view);if(view.length>=3)anaPush(view.slice());if(!holdChord)view=[]}
+ }else if(gesture){clearTimeout(shrinkT);gesture=false;if(staffMode==='log'&&view.length>=2)commit(view);if(!holdChord)view=[]}
  render();
 }
 let logDur=4;
 function chordBeats(list){let cum=0;return list.map(x=>{const o={s:cum,d:x.d||4};cum+=o.d;return o})}
 function commit(m){cols.push({m:m.slice(),res:detectM(m),d:logDur});renderStaff();const w=$('staffw');w.scrollLeft=w.scrollWidth}
-function noteOn(m,v=.8,fromMidi=false){if(!fromMidi||midiSound)vOn(m,v);if(rec.on)recNote(m,1);held.add(m);sust.add(m);if(typeof pNote==='function')pNote(m);inputChange()}
-function noteOff(m){vOff(m);if(rec.on)recNote(m,0);held.delete(m);if(!((usePedal||OPT.sOv)&&pedal))sust.delete(m);inputChange()}
+function noteOn(m,v=.8,fromMidi=false){if(!fromMidi||midiSound)vOn(m,v);held.add(m);sust.add(m);if(typeof pNote==='function')pNote(m);inputChange()}
+function noteOff(m){vOff(m);held.delete(m);if(!((usePedal||OPT.sOv)&&pedal))sust.delete(m);inputChange()}
 
 // ---------- render ----------
 let scaleTint=new Set(),scaleRoot=-1;
