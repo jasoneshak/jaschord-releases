@@ -324,6 +324,7 @@ html[dir=rtl] #chord,html[dir=rtl] #chips,html[dir=rtl] #sub,html[dir=rtl] #voic
 #voic i{font-style:normal}
 .staffp{background:#fff;border:1px solid var(--bd);border-radius:16px;padding:4px 6px;direction:ltr}
 #staffw{overflow-x:auto;overflow-y:hidden}
+.soundUnlock:not([hidden]){display:block;margin:0 0 12px;padding:8px 13px;border:1px solid #416592;border-radius:8px;background:#19283b;color:#daebff;font:inherit;font-weight:650;cursor:pointer}
 .smufl{font-family:'BravuraJC'!important;font-size:40px;fill:var(--ink)}
 .sl{stroke:var(--line);stroke-width:1.2}.lg{stroke:var(--line);stroke-width:1.5}
 .cs{fill:var(--ink);font-size:15px;font-weight:700;font-family:Inter,sans-serif}
@@ -343,8 +344,7 @@ html[dir=rtl] #chord,html[dir=rtl] #chips,html[dir=rtl] #sub,html[dir=rtl] #voic
 .w small{position:absolute;bottom:4px;left:0;right:0;text-align:center;font-size:9px;color:#6b7385;pointer-events:none}
 .b{position:absolute;top:0;height:104px;background:linear-gradient(#2a2f3c,#0b0d13);border-radius:0 0 5px 5px;z-index:2;box-shadow:0 4px 8px rgba(0,0,0,.35);cursor:pointer}
 .w.a,.b.a{background:var(--c1)!important;box-shadow:none!important}
-.w.r,.b.r{background:var(--root)!important;box-shadow:none!important}
-.w.a,.w.r{border-color:#4a5163}
+.w.a{border-color:#4a5163}
 .w.su,.b.su{background:#f59e0b!important}
 .hint{margin-top:10px;font-size:13px;color:var(--mu)}
 .hint kbd{font:600 12px Inter,sans-serif;padding:1px 6px;border:1px solid var(--bd);border-radius:6px;background:var(--glass)}
@@ -475,7 +475,8 @@ html[dir=rtl] #chord,html[dir=rtl] #chips,html[dir=rtl] #sub,html[dir=rtl] #voic
    <div id="kbView" class="kbw" tabindex="0" role="region" aria-label="88-key piano keyboard, A0 to C8"><div id="kb"></div></div>
    <p class="hint kbSwipe" data-ar="اسحب يمين وشمال للوصول للـ٨٨ مفتاح، من A0 لحد C8.">Swipe to reach all 88 keys, from A0 to C8.</p>
    <p class="hint" id="hint" data-ar="بدون كيبورد؟ استخدم مفاتيح الكمبيوتر <kbd>A</kbd> <kbd>W</kbd> <kbd>S</kbd> <kbd>E</kbd> <kbd>D</kbd>… أو فعّل «ثبّت الكورد» واضغط النوتات واحدة واحدة.">No keyboard? Use your computer keys <kbd>A</kbd> <kbd>W</kbd> <kbd>S</kbd> <kbd>E</kbd> <kbd>D</kbd>… or turn on “Hold chord” and tap the notes one by one.</p>
-   <div hidden><span id="pStat"></span><div id="logDurW"><select id="logDur"></select></div><div id="smode"></div><input type="checkbox" id="mRel"><span id="lnk"><span></span></span><button id="lnkInst"></button><button id="bUnlock"></button></div>
+   <button type="button" id="bUnlock" class="soundUnlock" data-ar="شغّل الصوت">Enable sound</button>
+   <div hidden><span id="pStat"></span><div id="logDurW"><select id="logDur"></select></div><div id="smode"></div><input type="checkbox" id="mRel"><span id="lnk"><span></span></span><button id="lnkInst"></button></div>
   </div>
   <aside class="sidecol"><div class="adlab" data-ar="إعلان">Advertisement</div><div class="adslot sidead" data-slot="side" data-ph="Ad space · 300 × 600"></div></aside>
  </div>
@@ -523,12 +524,9 @@ const KBLO=21,KBHI=108;
 </script>
 <script>
 const $=id=>document.getElementById(id);
-const OPT={noteOn:'',sus:'#f59e0b',sOv:true,names:false,sep:false};
-try{Object.assign(OPT,JSON.parse(localStorage.getItem('jco')||'{}'))}catch(e){}
-OPT.sep=false;
 const L=['C','D','E','F','G','A','B'],LP=[0,2,4,5,7,9,11];
 const FL=['C','Db','D','Eb','E','F','F#','G','Ab','A','Bb','B'],SH=['C','C#','D','D#','E','F','F#','G','G#','A','A#','B'];
-let useFlats=true,usePedal=false,pedal=false,midiSound=true,mode='midi',sndMode='piano';
+let useFlats=true,midiSound=true,mode='midi',sndMode='piano';
 const tbl=pc=>(useFlats?FL:SH)[pc];
 const accN=s=>{let a=0;for(const c of s.slice(1))a+=c==='#'?1:-1;return a};
 function spell(rl,rpc,semi,steps){const li=(rl+steps)%7,pc=((rpc+semi)%12+12)%12;let d=((pc-LP[li])%12+12)%12;if(d>6)d-=12;return L[li]+(d>0?'#'.repeat(d):d<0?'b'.repeat(-d):'')}
@@ -610,17 +608,18 @@ function applyRoom(){if(!rvConv)return;const r=ROOMS[ROOM]||ROOMS.small;if(r.sec
 const PS={buf:{},loaded:0,failed:0,state:'idle',total:30};
 function audio(){if(!ac){ac=mkCtx();const c=ac.createDynamicsCompressor();master=ac.createGain();master.gain.value=$('vol').value/100;master.connect(c);c.connect(ac.destination);recDest=ac.createMediaStreamDestination();c.connect(recDest);rvConv=ac.createConvolver();rvOut=ac.createGain();master.connect(rvConv);rvConv.connect(rvOut);rvOut.connect(c);applyRoom();ac.onstatechange=chk}
  if(ac.state!=='running')ac.resume().then(chk).catch(()=>{});chk();return ac}
-function chk(){const b=$('bUnlock');if(b)b.style.display=(ac&&ac.state==='running')?'none':''}
-function unlock(){audio();loadPiano();if(ac){const o=ac.createOscillator(),g=ac.createGain();g.gain.value=0;o.connect(g);g.connect(ac.destination);o.start();o.stop(ac.currentTime+.01)}}
+function chk(){const b=$('bUnlock');if(b)b.hidden=sndMode==='off'||ac?.state==='running'}
+function unlock(e){if(e?.target?.closest?.('#bUnlock')&&e.type!=='click')return;audio();loadPiano();if(ac){const o=ac.createOscillator(),g=ac.createGain();g.gain.value=0;o.connect(g);g.connect(ac.destination);o.start();o.stop(ac.currentTime+.01)}}
 ['pointerdown','keydown','touchstart','click'].forEach(ev=>addEventListener(ev,unlock,{capture:true}));
 function pStat(){const e=$('pStat');if(!e)return;e.textContent=sndMode!=='piano'?'':PS.state==='idle'?'Piano loads on first click':PS.failed>PS.total/2?'Piano samples unavailable (offline?) – using synth':PS.loaded<PS.total?`Loading piano… ${PS.loaded}/${PS.total}`:'Piano ready ✓'}
-function xhrBuf(u){return new Promise((ok,no)=>{try{const x=new XMLHttpRequest();x.open('GET',u);x.responseType='arraybuffer';x.onload=()=>x.response&&x.response.byteLength>1000?ok(x.response):no();x.onerror=no;x.send()}catch(e){no()}})}
+function xhrBuf(u){return new Promise((ok,no)=>{try{const x=new XMLHttpRequest();x.open('GET',u);x.responseType='arraybuffer';x.onload=()=>x.status>=200&&x.status<300&&x.response?.byteLength>1000?ok(x.response):no();x.onerror=no;x.send()}catch(e){no()}})}
 function loadPiano(){
  if(PS.state!=='idle'||sndMode!=='piano'||!ac)return;PS.state='loading';pStat();
  for(let m=21;m<=108;m+=3){const nm={0:'C',3:'Ds',6:'Fs',9:'A'}[m%12],oct=Math.floor(m/12)-1;
   const f=`${nm}${oct}.mp3`;
-  xhrBuf('piano/'+f).catch(()=>fetch('https://tonejs.github.io/audio/salamander/'+f).then(r=>{if(!r.ok)throw 0;return r.arrayBuffer()}))
-   .then(b=>ac.decodeAudioData(b)).then(buf=>{PS.buf[m]=buf;PS.loaded++;pStat()}).catch(()=>{PS.failed++;pStat()})}
+  xhrBuf('piano/'+f).then(b=>ac.decodeAudioData(b))
+   .catch(()=>fetch('https://tonejs.github.io/audio/salamander/'+f).then(r=>{if(!r.ok)throw Error('Piano sample unavailable');return r.arrayBuffer()}).then(b=>ac.decodeAudioData(b)))
+   .then(buf=>{PS.buf[m]=buf;PS.loaded++;pStat()}).catch(()=>{PS.failed++;pStat()})}
 }
 function synthNote(m,v,delay){
  const a=audio(),t=a.currentTime+delay,f=440*Math.pow(2,(m-69)/12);
@@ -649,16 +648,22 @@ function blip(m,ms=900,delay=0){const h=startNote(m,.75,delay);setTimeout(()=>h.
 
 
 // ---------- state ----------
-let cols=[],held=new Set(),sust=new Set(),gesture=false,view=[],playing=-1,ptimer=null,shrinkT=null,staffMode='live';
-let kbIn=true,holdChord=false;const colored=a=>a;
+let cols=[],held=new Set(),gesture=false,view=[],playing=-1,ptimer=null,shrinkT=null,staffMode='live';
+let kbIn=true,holdChord=false;
+const midiNotes=new Map();
 let keyCtx={on:false,ks:null},scaleData=null;
-const eff=()=>[...new Set([...held,...(usePedal&&pedal?sust:[])])].sort((a,b)=>a-b);
-function inputChange(){
+function eff(){
+ const notes=new Set(held);
+ for(const {keys,latched} of midiNotes.values()){keys.forEach(n=>notes.add(n));latched.forEach(n=>notes.add(n))}
+ return [...notes].sort((a,b)=>a-b);
+}
+function releaseSilent(active=eff()){for(const m of voices.keys())if(!active.includes(m))vOff(m)}
+function inputChange(exact=false){
  const e=eff();kbIn=true;
  if(e.length){
   if(!gesture){gesture=true;view=e}
   if(staffMode==='scale')setStaffMode('live');
-  if(e.length>=view.length){clearTimeout(shrinkT);view=e}
+  if(exact||e.length>=view.length){clearTimeout(shrinkT);view=e}
   else{clearTimeout(shrinkT);shrinkT=setTimeout(()=>{const n=eff();if(n.length>=2){view=n;render()}},220)}
  }else if(gesture){clearTimeout(shrinkT);gesture=false;if(staffMode==='log'&&view.length>=2)commit(view);if(!holdChord)view=[]}
  render();
@@ -666,8 +671,8 @@ function inputChange(){
 let logDur=4;
 function chordBeats(list){let cum=0;return list.map(x=>{const o={s:cum,d:x.d||4};cum+=o.d;return o})}
 function commit(m){cols.push({m:m.slice(),res:detectM(m),d:logDur});renderStaff();const w=$('staffw');w.scrollLeft=w.scrollWidth}
-function noteOn(m,v=.8,fromMidi=false){if(!fromMidi||midiSound)vOn(m,v);held.add(m);sust.add(m);if(typeof pNote==='function')pNote(m);inputChange()}
-function noteOff(m){vOff(m);held.delete(m);if(!((usePedal||OPT.sOv)&&pedal))sust.delete(m);inputChange()}
+function noteOn(m,v=.8){vOn(m,v);held.add(m);inputChange()}
+function noteOff(m){held.delete(m);releaseSilent();inputChange()}
 
 // ---------- render ----------
 let scaleTint=new Set(),scaleRoot=-1;
@@ -687,9 +692,9 @@ function render(){
  else{el.textContent=res.name;el.style.fontSize=Math.min(88,Math.floor(560/res.name.length))+'px';
   $('chips').innerHTML=res.items.map(i=>`<div class="chip${i.label==='R'?' r':''}"><b>${i.name}</b><small>${i.label}</small></div>`).join('');
   $('sub').textContent=view.length+' notes · bass '+(res.bassName||res.items[0].name)}
- const hl=colored(kbIn?eff():view);
+ const hl=kbIn?eff():view;
  document.querySelectorAll('#kb [data-m]').forEach(k=>{const m=+k.dataset.m,on=hl.includes(m);
-  k.classList.toggle('a',on);k.classList.toggle('r',on&&res&&!res.unknown&&m%12===res.root);
+  k.classList.toggle('a',on);
   k.classList.toggle('t',!on&&scaleTint.has(m%12));k.classList.toggle('sr',!on&&scaleTint.has(m%12)&&m%12===scaleRoot)});
  renderStaff();
  {const vo=view.length>=3?voicingOf(view):null;$('voic').innerHTML=vo?`<b>${vo.name}</b><i>${vo.deg}${vo.alt?' · or '+vo.alt.name+' rootless (Type '+vo.alt.type+')':''}</i>`:''}
@@ -711,7 +716,7 @@ function colSVG(col,x,cls,idx,pl,km){
  const mm=[...col.m].sort((p,q)=>p-q),label=col.label||(mm.length===2?ivName(mm[1]-mm[0]):res&&!res.unknown?res.name:'');
  if(label)s+=`<text class="cs" x="${x}" text-anchor="middle" y="26">${label}</text>`;
  gs.slice().sort((a,b)=>b.step-a.step).forEach(g=>{
-  const y=yOf(g.step,g.tr),nx=x+(g.flip?16:0),root=res&&!res.unknown&&g.m%12===res.root;
+  const y=yOf(g.step,g.tr),nx=x+(g.flip?16:0);
   const lines=(a,b,d)=>{let o='';for(let ly=a;d>0?ly<=b+.1:ly>=b-.1;ly+=d)o+=`<line class="lg" x1="${nx-14}" x2="${nx+14}" y1="${ly}" y2="${ly}"/>`;return o};
   if(g.tr){if(y>OY+40)s+=lines(OY+50,y,10);if(y<OY)s+=lines(OY-10,y,-10)}
   else{if(y<OY+90)s+=lines(OY+80,y,-10);if(y>OY+130)s+=lines(OY+140,y,10)}
@@ -770,15 +775,31 @@ addEventListener('keyup',e=>{const i=KM.indexOf(e.key.toLowerCase());if(i<0||!do
 let access=null;
 let curDevName=null;try{curDevName=localStorage.getItem('jcdev')}catch(e){}
 const midiBusy=new Set();
-function midiMsg(m){
+function midiMsg(m,port){
  if(mode!=='midi')return;const [s,a,b]=m.data,c=s&0xf0;
- if(c===0x90&&b>0)noteOn(a,b/127,true);else if(c===0x80||(c===0x90&&b===0))noteOff(a);
- else if(c===0xB0&&a===64){const p=b>=64;if(p!==pedal){pedal=p;if(!p){sust.clear();held.forEach(n=>sust.add(n))}inputChange()}}
+ if(c!==0x90&&c!==0x80&&!(c===0xB0&&[64,120,121,123].includes(a)))return;
+ const id=port+':'+(s&0xf);
+ let state=midiNotes.get(id);
+ if(!state){state={port,keys:new Set(),latched:new Set(),pedal:false};midiNotes.set(id,state)}
+ const {keys,latched}=state;
+ if(c===0x90&&b>0){keys.add(a);latched.delete(a);if(midiSound&&ac?.state==='running')vOn(a,b/127);inputChange();return}
+ if(c===0x80||c===0x90){if(keys.delete(a)&&state.pedal)latched.add(a)}
+ else if(a===64){state.pedal=b>=64;if(!state.pedal)latched.clear()}
+ else if(a===120){keys.clear();latched.clear()} // All Sound Off
+ else if(a===121){state.pedal=false;latched.clear()} // Reset All Controllers
+ else {if(state.pedal)keys.forEach(n=>latched.add(n));keys.clear()} // All Notes Off releases keys, respecting CC64
+ if(!state.pedal&&!keys.size&&!latched.size)midiNotes.delete(id);
+ releaseSilent();inputChange(c===0xB0);
+}
+function pruneMidi(keep){
+ let changed=false;
+ for(const [id,state] of midiNotes)if(!keep.has(state.port)){midiNotes.delete(id);changed=true}
+ if(changed){releaseSilent();inputChange(true)}
 }
 const HAS_LINK=!!(window.jcNative&&jcNative.onLink);let linkSeen=0;
 const linkAlive=()=>linkSeen>0&&Date.now()-linkSeen<2500;
 function midiTargets(){
- const ins=access?[...access.inputs.values()]:[];
+ const ins=access?[...access.inputs.values()].filter(i=>i.state!=='disconnected'):[];
  if(curDevName==='__link__'&&HAS_LINK)return{ins,list:[],all:false,link:true};
  if(!ins.length)return{ins,list:[],all:false};
  const one=curDevName&&curDevName!=='__all__'?ins.find(i=>i.name===curDevName):null;
@@ -797,12 +818,13 @@ function midiLabels(){
  sel.title=link?'Notes arrive from the JasChord Link plugin inside your DAW. JasChord does not open the keyboard, so the DAW keeps it.':ok||!ins.length?'':'The selected MIDI port is open in another program (for example your DAW). Close it there, or use the DAW link.';
 }
 function midiOpen(i){
- i.onmidimessage=midiMsg;
+ i.onmidimessage=m=>midiMsg(m,i.id);
  if(i.open)i.open().then(()=>{if(midiBusy.delete(i.id))midiLabels()},()=>{if(!midiBusy.has(i.id)){midiBusy.add(i.id);midiLabels()}});
 }
 function bindMidi(){
- if(!access)return;const {ins,list}=midiTargets();
- ins.forEach(i=>{i.onmidimessage=null;if(!list.includes(i)&&i.close){try{i.close()}catch(e){}}});
+ if(!access)return;const {ins,list,link}=midiTargets();
+ pruneMidi(new Set(link?['@link']:list.map(i=>i.id)));
+ for(const i of access.inputs.values()){i.onmidimessage=null;if(!list.includes(i)&&i.state!=='disconnected'&&i.close){try{i.close()}catch(e){}}}
  [...midiBusy].forEach(id=>{if(!ins.find(i=>i.id===id))midiBusy.delete(id)});
  midiLabels();
  if(!(window.__jcRelease&&!document.hasFocus()))list.forEach(midiOpen);
@@ -812,15 +834,15 @@ function chooseDevice(id){
  const ins=access?[...access.inputs.values()]:[];
  if(id==='all')curDevName='__all__';else if(id==='link')curDevName='__link__';else{const d=ins.find(i=>i.id===id);if(!d)return;curDevName=d.name}
  try{localStorage.setItem('jcdev',curDevName)}catch(e){}
- held.clear();sust.clear();view=[];gesture=false;midiBusy.clear();bindMidi();inputChange&&render()}
+ midiBusy.clear();bindMidi()}
 // retry ports that were busy (e.g. after the DAW is closed)
 setInterval(()=>{if(!access||!midiBusy.size||window.__jcRelease&&!document.hasFocus())return;const {list}=midiTargets();list.filter(i=>midiBusy.has(i.id)).forEach(midiOpen)},4000);
 // optional: let go of the MIDI ports while JasChord is in the background, so the DAW can use the keyboard
 try{window.__jcRelease=localStorage.getItem('jcrel')==='1'}catch(e){}
-addEventListener('blur',()=>{if(window.__jcRelease&&access){[...access.inputs.values()].forEach(i=>{i.onmidimessage=null;if(i.close)try{i.close()}catch(e){}})}});
+addEventListener('blur',()=>{releasePointer();const hadKeys=down.size>0;for(const i of down)held.delete(60+i);down.clear();if(hadKeys){releaseSilent();inputChange(true)}if(window.__jcRelease&&access){pruneMidi(new Set());[...access.inputs.values()].forEach(i=>{i.onmidimessage=null;if(i.close)try{i.close()}catch(e){}})}});
 addEventListener('focus',()=>{if(window.__jcRelease&&access){midiBusy.clear();bindMidi()}});
 if(HAS_LINK){
- jcNative.onLink(d=>{const was=linkAlive();if(d[0]===0xFD){linkSeen=0}else{linkSeen=Date.now();midiMsg({data:d})}if(was!==linkAlive())linkUI()});
+ jcNative.onLink(d=>{const was=linkAlive();if(d[0]===0xFD){linkSeen=0;pruneMidi(new Set(midiTargets().list.map(i=>i.id)))}else if(midiTargets().link){linkSeen=Date.now();midiMsg({data:d},'@link')}if(was!==linkAlive())linkUI()});
  setInterval(()=>{const l=$('lnk');if(l&&l.dataset.on==='1'&&!linkAlive())linkUI()},1000);
 }
 function linkUI(){
@@ -890,12 +912,12 @@ function voicingOf(mm){
  // the app keeps the last chord after release only when holdChord is on
  const coarse=matchMedia('(pointer:coarse)').matches;
  let hold=coarse;const bH=$('bHold');
- function setHold(v){hold=v;holdChord=v;bH.classList.toggle('on',v);if(!v){held.clear();sust.clear();view=[];gesture=false;render()}}
+ function setHold(v){hold=v;holdChord=v;bH.classList.toggle('on',v);if(!v){held.clear();releaseSilent();view=eff();gesture=view.length>0;render()}}
  bH.onclick=()=>setHold(!hold);
  // Touch taps play; scrolling across the full keyboard does not add a note.
  const viewport=$('kbView'), touches=new Map();
  function holdNote(m){
-  if(held.has(m)){held.delete(m);sust.delete(m);vOff(m)}else{held.add(m);sust.add(m);blip(m,900)}
+  if(held.has(m)){held.delete(m);releaseSilent()}else{held.add(m);blip(m,900)}
   kbIn=true;view=eff();gesture=view.length>0;render()
  }
  viewport.addEventListener('pointerdown',e=>{
@@ -914,8 +936,8 @@ function voicingOf(mm){
   if(!t||mode!=='midi'||Math.hypot(e.clientX-t.x,e.clientY-t.y)>10||!viewport.contains(e.target))return;
   if(hold){holdNote(t.m)}else{noteOn(t.m,.75);setTimeout(()=>noteOff(t.m),170)}
  });
- $('bClr').onclick=()=>{held.clear();sust.clear();voices.forEach((h,m)=>vOff(m));view=[];gesture=false;render()};
- $('snd').onchange=e=>{sndMode=e.target.value;if(sndMode==='piano'&&ac)loadPiano()};
+ $('bClr').onclick=()=>{held.clear();midiNotes.clear();releaseSilent([]);down.clear();ptr=null;clearTimeout(shrinkT);view=[];gesture=false;render()};
+ $('snd').onchange=e=>{sndMode=e.target.value;if(sndMode==='piano'&&ac)loadPiano();chk()};
  $('vol').oninput=e=>{if(master)master.gain.value=e.target.value/100};
  const bA=$('bAcc');bA.onclick=()=>{useFlats=!useFlats;bA.textContent=useFlats?'♭':'♯';render()};
  setHold(hold);
