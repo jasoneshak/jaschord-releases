@@ -129,7 +129,6 @@ html[dir=rtl] .lang{font-family:Inter,"Segoe UI",sans-serif}
 .eg .head{margin-bottom:30px}
 .eg .promo{padding:12px 18px;border:1px solid var(--bd);background:var(--glass);border-radius:14px;margin-bottom:20px;font-size:15.5px;color:var(--mu)}
 .eg .promo b{color:var(--tx);letter-spacing:.04em;direction:ltr;unicode-bidi:isolate;background:rgba(34,211,238,.12);border:1px dashed rgba(34,211,238,.5);padding:2px 10px;border-radius:8px}
-.promo-off .eg-on,.promo-on .eg-off{display:none}
 .eg-plans{display:grid;grid-template-columns:1fr 1fr;gap:20px;margin-bottom:28px}
 .eg .plan{padding:28px 26px}
 .eg .amt{font-family:Inter,sans-serif;font-size:50px}
@@ -783,10 +782,8 @@ body>section#egypt{padding-top:clamp(26px,5vw,58px)}
  </div>
 </div></section>
 
-<section id="egypt" class="promo-on"><div class="wrap eg">
+<section id="egypt"><div class="wrap eg">
  <div class="head"><h2 data-ar="في مصر؟ <span class=&quot;gt&quot;>ادفع عبر إنستاباي أو فودافون كاش.</span>">In Egypt? <span class="gt">Pay with InstaPay or Vodafone Cash.</span></h2><p data-ar="لا حاجة إلى بطاقة بنكية. حوّل المبلغ، أرسل بياناتك، ويصلك الترخيص على بريدك الإلكتروني.">No bank card needed. Transfer the amount, submit your details, and receive your license by email.</p></div>
-
- <div class="promo eg-on" data-ar="تم تطبيق كود <b>JASCHORD26</b> تلقائيًا على أول دفعة &middot; ساري حتى 30 نوفمبر 2026">Code <b>JASCHORD26</b> is applied automatically to your first payment &middot; valid until 30 November 2026</div>
 
  <p class="eg-pickl" data-ar="اختر الخطة">Select your plan</p>
  <div class="eg-plans" role="radiogroup">
@@ -831,7 +828,7 @@ body>section#egypt{padding-top:clamp(26px,5vw,58px)}
     <p class="eg-sel"><span data-ar="الخطة المختارة:">Selected plan:</span> <b id="egSelV"></b></p>
     <label><span data-ar="لقطة شاشة للتحويل">Screenshot of the transfer</span><input type="file" name="screenshot" id="egFile" accept="image/*" required></label>
     <input type="hidden" name="amount_egp" id="egAmount" value="">
-    <input type="hidden" name="promo_code" id="egPromoField" value="JASCHORD26">
+    <input type="hidden" name="promo_code" id="egPromoField" value="">
     <input type="hidden" name="_subject" value="JasChord - manual payment (Egypt)">
     <input type="hidden" name="_template" value="table">
     <input type="hidden" name="_next" id="egNext" value="https://jasoneshak.github.io/jaschord-releases/?sent=1#egypt">
@@ -905,11 +902,7 @@ body>section#egypt{padding-top:clamp(26px,5vw,58px)}
   if(l==='ar'||l==='en') return l;
   return /^ar/i.test(navigator.language||'')?'ar':'en';
  }
- // Promo ends end-of-day 30 Nov 2026, Cairo time (UTC+2) = 2026-11-30T22:00:00Z
- var promoOn = false; // launch promo retired with the new pricing
  var eg = document.getElementById('egypt'), f = document.getElementById('egForm');
- eg.className = promoOn ? 'promo-on' : 'promo-off';
- if(!promoOn) document.getElementById('egPromoField').value='';
  var disc=null;
  function base(){ return f.plan.value==='Annual' ? 2090 : 220; }
  function amount(){ var b=base(); return disc ? Math.round(b*(100-disc.pct)/100) : b; }
