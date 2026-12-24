@@ -437,7 +437,7 @@ body>section#egypt{padding-top:clamp(26px,5vw,58px)}
 <style>ul.bl .plan-pro{display:inline-block;vertical-align:middle;white-space:nowrap;margin-inline-start:.25em;padding:.1em .45em;border:1px solid #4a75aa;border-radius:.32em;background:#1e3855;color:#bedaff;font-size:.68em;line-height:1.25;font-weight:750;text-transform:uppercase}</style>
 <!-- Meta Pixel -->
 <script>!function(f,b,e,v,n,t,s){if(f.fbq)return;n=f.fbq=function(){n.callMethod?n.callMethod.apply(n,arguments):n.queue.push(arguments)};if(!f._fbq)f._fbq=n;n.push=n;n.loaded=!0;n.version='2.0';n.queue=[];t=b.createElement(e);t.async=!0;t.src=v;s=b.getElementsByTagName(e)[0];s.parentNode.insertBefore(t,s)}(window,document,'script','https://connect.facebook.net/en_US/fbevents.js');fbq('init','1500364605395423');fbq('track','PageView');
-document.addEventListener('click',function(e){var a=e.target.closest&&e.target.closest('a[href*="/releases/"][href*="/download/"]');if(!a)return;var h=a.getAttribute('href');if(h.indexOf('/latest/download/')>-1)fbq('track','StartTrial',{content_name:h.split('/').pop()});else fbq('trackCustom','FreeDownload',{content_name:h.split('/').pop()});},true);</script>
+document.addEventListener('click',function(e){var a=e.target.closest&&e.target.closest('a[href*="/releases/"][href*="/download/"]');if(!a)return;var h=a.getAttribute('href'),n=h.split('/').pop();if(a.closest('#trial'))fbq('track','StartTrial',{content_name:n});else if(h.indexOf('/download/free-v')>-1)fbq('trackCustom','FreeDownload',{content_name:n});},true);</script>
 <noscript><img height="1" width="1" style="display:none" src="https://www.facebook.com/tr?id=1500364605395423&ev=PageView&noscript=1"/></noscript>
 <!-- End Meta Pixel -->
 </head>
@@ -481,7 +481,7 @@ document.addEventListener('click',function(e){var a=e.target.closest&&e.target.c
  </div>
  <div class="studio-credit" data-studio-reveal><strong data-ar="من تطوير الموسيقي المحترف جيسون إسحاق">Built by professional musician Jason Eshak</strong><span data-ar="للعازفين والطلاب والمدرّسين.">for players, students, and teachers.</span></div>
  <div class="studio-editions" data-studio-reveal>
-  <div class="studio-full"><h2 data-ar="حمّل النسخة الكاملة مجانًا">Download Free Full Version</h2><p data-ar="تجربة ٧ أيام من غير بطاقة ائتمان">7-Day Trial, No Credit Card Needed</p>
+  <div class="studio-full" id="trial"><h2 data-ar="حمّل النسخة الكاملة مجانًا">Download Free Full Version</h2><p data-ar="تجربة ٧ أيام من غير بطاقة ائتمان">7-Day Trial, No Credit Card Needed</p>
    <div class="studio-downloads"><a class="studio-action prime" href="https://github.com/jasoneshak/jaschord-releases/releases/latest/download/JasChord-Setup.exe" data-ar="ويندوز">Windows</a><a class="studio-action prime" href="https://github.com/jasoneshak/jaschord-releases/releases/latest/download/JasChord-1.2.0-universal.dmg" data-ar="ماك">Mac</a><a class="studio-action prime" href="https://github.com/jasoneshak/jaschord-releases/releases/latest/download/JasChord.apk" data-ar="أندرويد">Android</a></div>
   </div>
   <div class="studio-free">
