@@ -1,0 +1,13 @@
+JasChord Web instrument samples (isolated single notes only; no songs or demos)
+
+rhodes.js
+  Source: jRhodes3d by Jeffrey Learman - https://github.com/sfzinstruments/jlearman.jRhodes3d (jRhodes3d-mono, 15 notes)
+  License: CC BY 4.0 - https://creativecommons.org/licenses/by/4.0/
+  Changes: one velocity layer, cut to 8 seconds with a fade, converted from FLAC to mono MP3.
+
+organ.js, strings.js, nylon.js
+  Source: FluidR3 GM by Frank Wen, MP3 renders by Benjamin Gleitzman - https://github.com/gleitz/midi-js-soundfonts
+          (drawbar_organ 22 notes, string_ensemble_1 19 notes, acoustic_guitar_nylon 22 notes)
+  License: CC BY 3.0 US, as stated by that repository - https://creativecommons.org/licenses/by/3.0/us/
+           (The original FluidR3 soundfont README states an MIT release by Frank Wen.)
+  Changes: MP3 files unmodified; level is adjusted, and organ and strings are looped, during playback.

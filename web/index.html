@@ -425,6 +425,57 @@ html[dir=rtl] #chord,html[dir=rtl] #chips,html[dir=rtl] #sub,html[dir=rtl] #voic
  .wapp .kbZoom span{font-size:10px;min-width:54px}
 }
 
+
+/* Keyboard-first workspace; the existing chord/staff/audio engine is unchanged. */
+.wapp{padding:14px 0 22px}.wapp .wrap{max-width:1500px}
+.wapp h1{font-family:Inter,Cairo,sans-serif;font-size:clamp(24px,3vw,38px);margin:0 0 4px}
+.wapp .lead{font-size:14px;margin:0 0 16px;max-width:none}
+.wapp .rotateHint,.wapp .kbSwipe{display:none}
+.wapp .tool{padding:16px;display:flex;flex-direction:column;gap:12px}
+.wapp .bar{margin:0;gap:6px}.wapp .bar button,.wapp .bar select{min-height:38px}
+.wapp .bar .sp{display:none}
+.wapp .tool> *{order:3}.wapp .tool>.bar{order:0}.wapp .tool>#kbView{order:1}.wapp .tool>.read{order:2}.wapp .kbw{margin:0}.wapp #kbView{border:1px solid #4d6177}
+.wapp #kb{height:clamp(190px,28vh,280px)}
+.wapp #kb .w{height:100%!important}.wapp #kb .b{height:62%!important}
+.wapp #kb .w:focus-visible,.wapp #kb .b:focus-visible{outline:3px solid #f8b94f;outline-offset:-3px}
+.wapp #kb .w small{font-size:11px;color:#424b5d}
+.wapp .read{margin:0;grid-template-columns:minmax(0,1fr) minmax(0,1.4fr);gap:12px}
+.wapp .read>div:first-child{min-width:0;padding:12px;background:#101519;border:1px solid #354350;border-radius:16px}
+.wapp .read #chord{font-size:clamp(28px,5vw,72px);margin:0 0 6px}
+.wapp #chips{min-height:0;gap:4px}.wapp #voic:empty{display:none}
+.wapp .mnote,.wapp .hint{margin:0}
+.wapp .quick-guide{margin:26px 0 0;padding:18px;border-radius:16px;background:var(--bg2);border:1px solid var(--bd)}
+.wapp .quick-guide h2{font-size:22px;margin:0 0 8px}
+.wapp .quick-guide p{font-size:15px;color:var(--mu);margin:5px 0 12px}
+.wapp .quick-guide a{color:var(--c2);font-weight:700}
+.wapp .keyboard-row{position:relative;height:100%;min-width:0}
+@media(max-width:860px) and (orientation:portrait){
+ .wapp .wrap{padding-inline:10px}.wapp .tool{padding:10px;gap:9px}
+ .wapp .lead{margin-bottom:9px;font-size:12px}
+ .wapp .bar{gap:5px}.wapp .bar label{gap:4px;font-size:12px}
+ .wapp .bar select,.wapp .bar button{font-size:12px;padding:6px 8px}
+ .wapp .bar input[type=range]{width:60px}
+ .wapp .kbZoom{display:flex;direction:ltr;margin-inline-start:auto}
+ .wapp #kbView{overflow:hidden}
+ .wapp #kb{display:grid;gap:6px;height:clamp(210px,32vh,290px);width:100%!important;min-width:0;touch-action:none}
+ .wapp #kb .keyboard-row{height:auto;min-height:0}
+ .wapp #kb .w small{font-size:12px}
+ .wapp .read{grid-template-columns:minmax(105px,.85fr) minmax(0,1.15fr);gap:6px;align-items:stretch}
+ .wapp .read>div:first-child{padding:7px}
+ .wapp .read #chord{font-size:clamp(25px,5.2vw,40px)!important;letter-spacing:-.5px!important}
+ .wapp .chip{min-width:27px;padding:3px 5px}.wapp .chip b{font-size:12px}
+ .wapp #sub{font-size:11px}.wapp .staffp{padding:2px}
+ .wapp #staffw svg{max-width:100%;height:auto;display:block}
+}
+
+@media(max-width:1000px) and (orientation:landscape) and (max-height:620px){
+ .wapp{padding:6px 0}.wapp .wrap{padding-inline:10px}
+ .wapp h1{font-size:24px}.wapp .lead{font-size:12px;margin-bottom:6px}
+ .wapp .tool{padding:8px;gap:6px}.wapp .bar{gap:4px}
+ .wapp .bar button,.wapp .bar select{min-height:29px;padding-block:4px}
+ .wapp #kb{height:clamp(96px,28vh,155px)}
+ .wapp .read{gap:6px}
+}
 </style>
 <!-- Meta Pixel -->
 <script>!function(f,b,e,v,n,t,s){if(f.fbq)return;n=f.fbq=function(){n.callMethod?n.callMethod.apply(n,arguments):n.queue.push(arguments)};if(!f._fbq)f._fbq=n;n.push=n;n.loaded=!0;n.version='2.0';n.queue=[];t=b.createElement(e);t.async=!0;t.src=v;s=b.getElementsByTagName(e)[0];s.parentNode.insertBefore(t,s)}(window,document,'script','https://connect.facebook.net/en_US/fbevents.js');fbq('init','1500364605395423');fbq('track','PageView');
@@ -456,10 +507,9 @@ document.addEventListener('click',function(e){var a=e.target.closest&&e.target.c
  <p class="lead" data-ar="اعزف على كيبورد MIDI أو اضغط على المفاتيح، وشوف اسم الكورد والنوتة فورًا. مجانًا، من المتصفح.">Play your MIDI keyboard or tap the keys, and see the chord name and the notes on the staff instantly. Free, right in your browser.</p>
  <div class="wgrid side">
   <div class="tool">
-   <div class="mnote" id="mnote" data-ar="كيبورد الـ MIDI بيشتغل في Chrome أو Edge على الكمبيوتر. هنا تقدر تعزف بالماوس أو باللمس على الكيبورد اللي تحت.">MIDI keyboards work in Chrome or Edge on a computer. Here you can still play with the mouse or by touch on the keyboard below.</div>
    <div class="bar">
     <label><span class="dot" id="dot"></span><select id="dev" aria-label="MIDI input"><option>No MIDI device</option></select></label>
-    <label><span data-ar="الصوت">Sound</span><select id="snd"><option value="piano" data-ar="بيانو">Piano</option><option value="synth" data-ar="سينث">Synth</option><option value="off" data-ar="بدون صوت">Off</option></select></label>
+    <label><span data-ar="الصوت">Sound</span><select id="snd"><option value="piano" data-ar="بيانو">Piano</option><option value="rhodes" data-ar="رودس">Rhodes</option><option value="organ" data-ar="أورجن">Organ</option><option value="strings" data-ar="وتريات">String Ensemble</option><option value="nylon" data-ar="جيتار نايلون">Nylon Guitar</option><option value="synth" data-ar="سينث">Synth</option><option value="off" data-ar="بدون صوت">Off</option></select></label>
     <label><span data-ar="مستوى الصوت">Volume</span><input id="vol" type="range" min="0" max="100" value="80"></label>
     <button type="button" id="bAcc" title="Flats / sharps">♭</button>
     <span class="sp"></span>
@@ -473,19 +523,27 @@ document.addEventListener('click',function(e){var a=e.target.closest&&e.target.c
     <button type="button" id="bHold" data-ar="ثبّت الكورد">Hold chord</button>
     <button type="button" id="bClr" data-ar="مسح">Clear</button>
    </div>
+   <div id="kbView" class="kbw" tabindex="0" role="region" aria-label="Piano keyboard"><div id="kb"></div></div>
    <div class="read">
     <div><div id="chord">—</div><div id="chips"></div><div id="sub"></div><div id="voic"></div></div>
     <div class="staffp"><div id="staffw"></div></div>
    </div>
-   <div id="kbView" class="kbw" tabindex="0" role="region" aria-label="88-key piano keyboard, A0 to C8"><div id="kb"></div></div>
    <p class="hint kbSwipe" data-ar="اسحب يمين وشمال للوصول للـ٨٨ مفتاح، من A0 لحد C8.">Swipe to reach all 88 keys, from A0 to C8.</p>
    <p class="hint" id="hint" data-ar="بدون كيبورد؟ استخدم مفاتيح الكمبيوتر <kbd>A</kbd> <kbd>W</kbd> <kbd>S</kbd> <kbd>E</kbd> <kbd>D</kbd>… أو فعّل «ثبّت الكورد» واضغط النوتات واحدة واحدة.">No keyboard? Use your computer keys <kbd>A</kbd> <kbd>W</kbd> <kbd>S</kbd> <kbd>E</kbd> <kbd>D</kbd>… or turn on “Hold chord” and tap the notes one by one.</p>
+   <div class="mnote" id="mnote" data-ar="كيبورد الـ MIDI بيشتغل في Chrome أو Edge على الكمبيوتر. هنا تقدر تعزف بالماوس أو باللمس على الكيبورد اللي تحت.">MIDI keyboards work in Chrome or Edge on a computer. Here you can still play with the mouse or by touch on the on-screen piano.</div>
    <p class="hint midiAudioHint" id="midiAudioHint" role="status"></p>
+   <p class="hint midiAudioHint" id="sndStat" role="status"></p>
    <div hidden><span id="pStat"></span><div id="logDurW"><select id="logDur"></select></div><div id="smode"></div><input type="checkbox" id="mRel"><span id="lnk"><span></span></span><button id="lnkInst"></button></div>
   </div>
   <aside class="sidecol"><div class="adlab" data-ar="إعلان">Advertisement</div><div class="adslot sidead" data-slot="side" data-ph="Ad space · 300 × 600"></div></aside>
  </div>
 
+ <section class="quick-guide" aria-labelledby="guide-heading">
+  <h2 id="guide-heading" data-ar="ابدأ العزف وقراءة الكوردات">Learn to play and read chords</h2>
+  <p data-ar="جرّب النغمات C و E و G، واقرأ اسم الكورد والنوتة. لو مش عندك MIDI، استخدم الماوس أو اللمس أو لوحة الكمبيوتر.">Try C, E and G together, and read the chord name and staff. You can use touch, a mouse, a computer keyboard or MIDI.</p>
+  <a href="/web/guide/" data-ar="دليل العزف وMIDI (عربي وإنجليزي)">Piano &amp; MIDI guide (English and Arabic) →</a>
+ </section>
+ <p class="hint" id="soundCredits" data-ar="عينات الرودس من <a href=&quot;https://github.com/sfzinstruments/jlearman.jRhodes3d&quot;>jRhodes3d</a> لـ Jeffrey Learman (<a href=&quot;https://creativecommons.org/licenses/by/4.0/&quot;>CC BY 4.0</a>)، بعد تقصيرها وتحويلها إلى MP3. الأورجن والوتريات والجيتار من <a href=&quot;https://github.com/gleitz/midi-js-soundfonts&quot;>FluidR3 GM</a> لـ Frank Wen، تصدير Benjamin Gleitzman (<a href=&quot;https://creativecommons.org/licenses/by/3.0/us/&quot;>CC BY 3.0 US</a>)، مع تكرار النغمة وضبط المستوى.">Rhodes samples from <a href="https://github.com/sfzinstruments/jlearman.jRhodes3d">jRhodes3d</a> by Jeffrey Learman (<a href="https://creativecommons.org/licenses/by/4.0/">CC BY 4.0</a>), shortened and converted to MP3. Organ, strings and guitar from <a href="https://github.com/gleitz/midi-js-soundfonts">FluidR3 GM</a> by Frank Wen, rendered by Benjamin Gleitzman (<a href="https://creativecommons.org/licenses/by/3.0/us/">CC BY 3.0 US</a>), looped and level-adjusted.</p>
  <div class="more">
   <div class="card">
    <span class="tag" data-ar="مجاني">Free</span>
@@ -625,7 +683,8 @@ function nudgeMidiAudio(){
 }
 function unlock(e){
  if(!e.isTrusted||ac?.state==='running')return;
- audio();loadPiano();
+ audio();if(!e.target.closest?.('#snd'))loadPiano(); // opening the sound list must not download the piano
+ loadBank(sndMode);
  // Start the audio graph from a trusted gesture, including mobile Safari.
  const o=ac.createOscillator(),g=ac.createGain();g.gain.value=0;o.connect(g);g.connect(ac.destination);o.start();o.stop(ac.currentTime+.01);
 }
@@ -640,6 +699,39 @@ function loadPiano(){
    .catch(()=>fetch('https://tonejs.github.io/audio/salamander/'+f).then(r=>{if(!r.ok)throw Error('Piano sample unavailable');return r.arrayBuffer()}).then(b=>ac.decodeAudioData(b)))
    .then(buf=>{PS.buf[m]=buf;PS.loaded++;pStat()}).catch(()=>{PS.failed++;pStat()})}
 }
+// Sampled instruments: one local file each, fetched only when selected (built by build-sounds.cjs, credits in sounds/CREDITS.txt).
+const BK={
+ rhodes:{en:'Rhodes',ar:'الرودس',gain:.25,rel:.1},
+ organ:{en:'Organ',ar:'الأورجن',gain:2,rel:.05},
+ strings:{en:'String Ensemble',ar:'الوتريات',gain:2.4,rel:.2},
+ nylon:{en:'Nylon Guitar',ar:'الجيتار النايلون',gain:2.2,rel:.1}};
+for(const k in BK)Object.assign(BK[k],{buf:{},loop:{},state:'idle'});
+function sndStat(){
+ const b=BK[sndMode],ar=document.documentElement.lang==='ar';
+ $('sndStat').textContent=!b||b.state==='idle'?'':ar
+  ?{loading:'جاري تحميل '+b.ar+'… هتسمع السينث لحد ما يجهز.',ready:b.ar+' جاهز.',error:'تعذّر تحميل '+b.ar+'، فبتسمع السينث. اختار صوت تاني وارجعله عشان تجرب تاني.'}[b.state]
+  :{loading:'Loading '+b.en+'… you hear Synth until it is ready.',ready:b.en+' ready.',error:b.en+' could not load, so you hear Synth. Pick another sound and come back to retry.'}[b.state];
+}
+function JCSounds(id,data){BK[id].data=data}
+const LOOP_END=2.95,LOOP_XF=.25;
+// Blend the end of the note into the sound just before its loop start, so held notes continue without a click.
+function bakeLoop(buf,start,match){
+ const sr=buf.sampleRate,w=Math.floor(LOOP_XF*sr),e=Math.floor(LOOP_END*sr)-w,a=Math.floor(start*sr)-w;
+ for(let c=0;c<buf.numberOfChannels;c++){const d=buf.getChannelData(c);
+  for(let i=0;i<w;i++){const f=i/w,g=1-f;d[e+i]=(d[e+i]*g+d[a+i]*f)/Math.sqrt(g*g+f*f+2*f*g*match)}}
+}
+function loadBank(id,retry){
+ const b=BK[id];if(!b||!ac||!(b.state==='idle'||retry&&b.state==='error'))return;
+ b.state='loading';sndStat();
+ const s=document.createElement('script'),end=st=>{b.state=st;b.data=null;s.remove();sndStat()};
+ s.onerror=()=>end('error');
+ s.onload=()=>Promise.all(Object.entries(b.data||{}).map(async([m,[b64,start,match]])=>{
+   const buf=await ac.decodeAudioData(Uint8Array.from(atob(b64),c=>c.charCodeAt(0)).buffer);
+   if(start){bakeLoop(buf,start,match);b.loop[m]=start}
+   b.buf[m]=buf;
+  })).then(n=>end(n.length?'ready':'error')).catch(()=>{b.buf={};end('error')});
+ s.src='sounds/'+id+'.js';document.head.appendChild(s);
+}
 function synthNote(m,v,delay){
  const a=audio(),t=a.currentTime+delay,f=440*Math.pow(2,(m-69)/12);
  const g=a.createGain(),lp=a.createBiquadFilter();lp.type='lowpass';lp.frequency.value=Math.min(f*7,9000);
@@ -648,16 +740,18 @@ function synthNote(m,v,delay){
  let done=false;return{stop(){if(done)return;done=true;const n=Math.max(a.currentTime,t);g.gain.cancelScheduledValues(n);g.gain.setValueAtTime(g.gain.value,n);g.gain.setTargetAtTime(0,n,.11);o.forEach(x=>x.stop(n+.7))}};
 }
 function sampleNote(m,v,delay){
- let best=null,bd=99;for(const k in PS.buf){const d=Math.abs(m-k);if(d<bd){bd=d;best=+k}}
- if(best===null||bd>6)return null;
+ const P=BK[sndMode]||PS;
+ if(P!==PS&&P.state!=='ready')return null;
+ let best=null,bd=99;for(const k in P.buf){const d=Math.abs(m-k);if(d<bd){bd=d;best=+k}}
+ if(best===null||P===PS&&bd>6)return null;
  const a=audio(),t=a.currentTime+delay,src=a.createBufferSource(),g=a.createGain();
- src.buffer=PS.buf[best];src.playbackRate.value=Math.pow(2,(m-best)/12);
- g.gain.setValueAtTime(0,t);g.gain.linearRampToValueAtTime(v*.95,t+.003);src.connect(g);g.connect(master);src.start(t);
- let done=false;return{stop(){if(done)return;done=true;const n=Math.max(a.currentTime,t);g.gain.cancelScheduledValues(n);g.gain.setValueAtTime(g.gain.value,n);g.gain.setTargetAtTime(0,n,.2);try{src.stop(n+1.5)}catch(e){}}};
+ src.buffer=P.buf[best];src.playbackRate.value=Math.pow(2,(m-best)/12);
+ g.gain.setValueAtTime(0,t);g.gain.linearRampToValueAtTime(v*(P.gain||.95),t+.003);if(P.loop?.[best]){src.loop=true;src.loopStart=P.loop[best];src.loopEnd=LOOP_END}src.connect(g);g.connect(master);src.start(t);
+ let done=false;return{stop(){if(done)return;done=true;const n=Math.max(a.currentTime,t);g.gain.cancelScheduledValues(n);g.gain.setValueAtTime(g.gain.value,n);g.gain.setTargetAtTime(0,n,P.rel||.2);try{src.stop(n+1.5)}catch(e){}}};
 }
 function startNote(m,v=.8,delay=0){
  if(sndMode==='off')return{stop(){}};
- if(sndMode==='piano'){const h=sampleNote(m,v,delay);if(h)return h}
+ if(sndMode!=='synth'){if(ac?.state==='running'){loadPiano();loadBank(sndMode)}const h=sampleNote(m,v,delay);if(h)return h}
  return synthNote(m,v,delay);
 }
 const voices=new Map();
@@ -701,19 +795,19 @@ const ivName=d=>d<IVN.length?IVN[d]:d+' semitones';
 const ivShort=d=>d<IVS.length?IVS[d]:d+'st';
 function render(){
  const res=detectM(view),el=$('chord');
- el.style.fontSize='';
- if(!view.length){el.textContent='—';$('chips').innerHTML='';$('sub').textContent='Play on your keyboard or click the keys below'}
- else if(view.length===1){el.textContent=spellMidi(view[0],null);$('chips').innerHTML='';$('sub').textContent='Single note'}
+ el.style.fontSize='';const ar=document.documentElement.lang==='ar';
+ if(!view.length){el.textContent='—';$('chips').innerHTML='';$('sub').textContent=ar?'اعزف على MIDI أو اضغط مفتاحًا':'Play your MIDI keyboard or tap a piano key'}
+ else if(view.length===1){el.textContent=spellMidi(view[0],null);$('chips').innerHTML='';$('sub').textContent=ar?'نغمة واحدة':'Single note'}
  else if(view.length===2){const[a,b]=[...view].sort((x,y)=>x-y),d=b-a,nm=ivName(d);el.textContent=nm;el.style.fontSize=Math.min(88,Math.floor(520/nm.length))+'px';
-  $('chips').innerHTML=[a,b].map((n,i)=>`<div class="chip${i?'':' r'}"><b>${tbl(n%12)}</b><small>${i?ivShort(d):'bass'}</small></div>`).join('');$('sub').textContent=tbl(a%12)+' → '+tbl(b%12)+' · '+d+' semitone'+(d===1?'':'s')}
+  $('chips').innerHTML=[a,b].map((n,i)=>`<div class="chip${i?'':' r'}"><b>${tbl(n%12)}</b><small>${i?ivShort(d):'bass'}</small></div>`).join('');$('sub').textContent=tbl(a%12)+' → '+tbl(b%12)+' · '+d+(ar?' نصف تون':' semitone'+(d===1?'':'s'))}
  else if(!res||res.unknown){const v=[...view].sort((x,y)=>x-y),nm=v.map(n=>tbl(n%12)).join(' ');el.textContent=nm;el.style.fontSize=Math.min(88,Math.floor(520/nm.length))+'px';
-  $('chips').innerHTML=v.map((n,i)=>`<div class="chip${i?'':' r'}"><b>${tbl(n%12)}</b><small>${i?ivShort(n-v[0]):'bass'}</small></div>`).join('');$('sub').textContent='Intervals above '+tbl(v[0]%12)+': '+v.slice(1).map(n=>ivName(n-v[0])).join(' · ')}
+  $('chips').innerHTML=v.map((n,i)=>`<div class="chip${i?'':' r'}"><b>${tbl(n%12)}</b><small>${i?ivShort(n-v[0]):'bass'}</small></div>`).join('');$('sub').textContent=(ar?'المسافات فوق ':'Intervals above ')+tbl(v[0]%12)+': '+v.slice(1).map(n=>ivName(n-v[0])).join(' · ')}
  else{el.textContent=res.name;el.style.fontSize=Math.min(88,Math.floor(560/res.name.length))+'px';
   $('chips').innerHTML=res.items.map(i=>`<div class="chip${i.label==='R'?' r':''}"><b>${i.name}</b><small>${i.label}</small></div>`).join('');
-  $('sub').textContent=view.length+' notes · bass '+(res.bassName||res.items[0].name)}
+  $('sub').textContent=view.length+(ar?' نغمات · باص ':' notes · bass ')+(res.bassName||res.items[0].name)}
  const hl=kbIn?eff():view;
  document.querySelectorAll('#kb [data-m]').forEach(k=>{const m=+k.dataset.m,on=hl.includes(m);
-  k.classList.toggle('a',on);
+  k.classList.toggle('a',on);k.setAttribute('aria-pressed',String(on));
   k.classList.toggle('t',!on&&scaleTint.has(m%12));k.classList.toggle('sr',!on&&scaleTint.has(m%12)&&m%12===scaleRoot)});
  renderStaff();
  {const vo=view.length>=3?voicingOf(view):null;$('voic').innerHTML=vo?`<b>${vo.name}</b><i>${vo.deg}${vo.alt?' · or '+vo.alt.name+' rootless (Type '+vo.alt.type+')':''}</i>`:''}
@@ -776,10 +870,45 @@ $('smode').onclick=e=>{const b=e.target.closest('button');if(b)setStaffMode(b.da
 
 
 // ---------- keyboard ----------
-const kb=$('kb'),lo=KBLO,hi=KBHI,whites=[];for(let n=lo;n<=hi;n++)if(![1,3,6,8,10].includes(n%12))whites.push(n);
-const ww=100/whites.length;
-whites.forEach((n,i)=>{const d=document.createElement('div');d.className='w';d.dataset.m=n;d.style.left=i*ww+'%';d.style.width=ww+'%';if(n%12===0)d.innerHTML=`<small>C${n/12-1}</small>`;kb.appendChild(d)});
-for(let n=lo;n<=hi;n++)if([1,3,6,8,10].includes(n%12)){const i=whites.indexOf(n-1),d=document.createElement('div');d.className='b';d.dataset.m=n;d.style.left=(i+1)*ww-ww*.3+'%';d.style.width=ww*.6+'%';kb.appendChild(d)}
+const kb=$('kb'),lo=KBLO,hi=KBHI;
+function drawKeyboard(ranges){
+ kb.replaceChildren();
+ for(const [first,last] of ranges){
+  const row=document.createElement('div');row.className='keyboard-row';kb.appendChild(row);
+  const whites=[];for(let n=first;n<=last;n++)if(![1,3,6,8,10].includes(n%12))whites.push(n);
+  const ww=100/whites.length;
+  function key(n,cls,left,width){
+   const d=document.createElement('div');d.className=cls;d.dataset.m=n;d.style.left=left+'%';d.style.width=width+'%';
+   d.setAttribute('role','button');d.setAttribute('aria-label',tbl(n%12)+Math.floor(n/12-1));d.tabIndex=n%12===0?0:-1;
+   if(cls==='w'&&n%12===0)d.innerHTML='<small>C'+Math.floor(n/12-1)+'</small>';
+   row.appendChild(d);
+  }
+  whites.forEach((n,i)=>key(n,'w',i*ww,ww));
+  for(let n=first;n<=last;n++)if([1,3,6,8,10].includes(n%12)){
+   const i=whites.indexOf(n-1);if(i>=0)key(n,'b',(i+1)*ww-ww*.3,ww*.6)
+  }
+ }
+}
+drawKeyboard([[lo,hi]]);
+ function holdNote(m){
+  if(held.has(m)){held.delete(m);releaseSilent()}else{held.add(m);blip(m,900)}
+  kbIn=true;view=eff();gesture=view.length>0;render()
+ }
+// Enter/Space auditions a focused key; arrows navigate semitone by semitone.
+kb.addEventListener('keydown',e=>{
+ const k=e.target.closest('[data-m]');if(!k)return;
+ if(['ArrowLeft','ArrowRight'].includes(e.key)){
+  const n=+k.dataset.m+(e.key==='ArrowLeft'?-1:1),next=kb.querySelector('[data-m="'+n+'"]');
+  if(next){k.tabIndex=-1;next.tabIndex=0;next.focus()}e.preventDefault();e.stopPropagation()
+ }else if(['Enter',' '].includes(e.key)&&!e.repeat){
+  const m=+k.dataset.m;if(holdChord){holdNote(m)}else{keyAudition=m;noteOn(m,.75)}
+  e.preventDefault();e.stopPropagation()
+ }
+});
+let keyAudition=null;
+function releaseAudition(){if(keyAudition!==null){noteOff(keyAudition);keyAudition=null}}
+addEventListener('keyup',e=>{if(['Enter',' '].includes(e.key))releaseAudition()});
+kb.addEventListener('focusout',releaseAudition);
 let ptr=null;const keyAt=(x,y)=>{const e=document.elementFromPoint(x,y),t=e&&e.closest('#kb [data-m]');return t?+t.dataset.m:null};
 kb.addEventListener('pointerdown',e=>{if(e.pointerType==='touch'||mode!=='midi')return;const m=keyAt(e.clientX,e.clientY);if(m==null)return;ptr=m;noteOn(m,.75);e.preventDefault()});
 kb.addEventListener('pointermove',e=>{if(ptr==null)return;const m=keyAt(e.clientX,e.clientY);if(m!=null&&m!==ptr){noteOff(ptr);ptr=m;noteOn(m,.75)}});
@@ -935,28 +1064,30 @@ function voicingOf(mm){
  bH.onclick=()=>setHold(!hold);
  // Touch taps play; scrolling across the full keyboard does not add a note.
  const viewport=$('kbView'), touches=new Map();
- function holdNote(m){
-  if(held.has(m)){held.delete(m);releaseSilent()}else{held.add(m);blip(m,900)}
-  kbIn=true;view=eff();gesture=view.length>0;render()
- }
  viewport.addEventListener('pointerdown',e=>{
   const t=e.target.closest('#kb [data-m]');if(!t||mode!=='midi')return;
-  if(e.pointerType==='touch'){touches.set(e.pointerId,{m:+t.dataset.m,x:e.clientX,y:e.clientY});return;}
+  if(e.pointerType==='touch'){
+   const m=+t.dataset.m,live=zoomPortrait.matches&&!hold;
+   if(zoomPortrait.matches&&hold){holdNote(m);e.preventDefault();return}
+   touches.set(e.pointerId,{m,x:e.clientX,y:e.clientY,live});
+   if(live){noteOn(m,.75);e.preventDefault()}return;
+  }
   if(hold){e.stopPropagation();e.preventDefault();holdNote(+t.dataset.m)}
  },true);
  addEventListener('pointermove',e=>{
   const t=touches.get(e.pointerId);
-  if(t&&Math.hypot(e.clientX-t.x,e.clientY-t.y)>10)touches.delete(e.pointerId)
+  if(t&&!t.live&&Math.hypot(e.clientX-t.x,e.clientY-t.y)>10)touches.delete(e.pointerId)
  });
- addEventListener('pointercancel',e=>touches.delete(e.pointerId));
- viewport.addEventListener('scroll',()=>touches.clear(),{passive:true});
+ addEventListener('pointercancel',e=>{const t=touches.get(e.pointerId);touches.delete(e.pointerId);if(t?.live&&![...touches.values()].some(x=>x.live&&x.m===t.m))noteOff(t.m)});
+ viewport.addEventListener('scroll',()=>{if(!zoomPortrait.matches)touches.clear()},{passive:true});
  addEventListener('pointerup',e=>{
   const t=touches.get(e.pointerId);touches.delete(e.pointerId);
+  if(t?.live){if(![...touches.values()].some(x=>x.live&&x.m===t.m))noteOff(t.m);return}
   if(!t||mode!=='midi'||Math.hypot(e.clientX-t.x,e.clientY-t.y)>10||!viewport.contains(e.target))return;
   if(hold){holdNote(t.m)}else{noteOn(t.m,.75);setTimeout(()=>noteOff(t.m),170)}
  });
- $('bClr').onclick=()=>{held.clear();midiNotes.clear();releaseSilent([]);down.clear();ptr=null;clearTimeout(shrinkT);view=[];gesture=false;render()};
- $('snd').onchange=e=>{sndMode=e.target.value;if(sndMode==='piano'&&ac)loadPiano();clearMidiAudioHint()};
+ $('bClr').onclick=()=>{held.clear();midiNotes.clear();releaseSilent([]);down.clear();touches.clear();ptr=null;clearTimeout(shrinkT);view=[];gesture=false;render()};
+ $('snd').onchange=e=>{sndMode=e.target.value;if(sndMode==='piano'&&ac)loadPiano();loadBank(sndMode,true);sndStat();clearMidiAudioHint()};
  $('vol').oninput=e=>{if(master)master.gain.value=e.target.value/100};
  const bA=$('bAcc');bA.onclick=()=>{useFlats=!useFlats;bA.textContent=useFlats?'♭':'♯';render()};
  setHold(hold);
@@ -970,16 +1101,21 @@ function voicingOf(mm){
  // Optional keyboard zoom: full range initially, then 4 or 3 octaves with octave navigation.
  let zoomLevel=0;
  const zoomIn=$('kbIn'),zoomOut=$('kbOut'),prev=$('kbPrev'),next=$('kbNext'),zoomLabel=$('kbZoomLabel');
- const zoomPortrait=matchMedia('(pointer:coarse) and (orientation:portrait) and (max-width:860px)');
+ const zoomPortrait=matchMedia('(orientation:portrait) and (max-width:860px)');
+ let mobileOctave=48;
  viewport.classList.toggle('tactile',coarse);
  function zoomText(){
    const ar=document.documentElement.lang==='ar';
-   zoomLabel.textContent=zoomLevel?([0,4,3][zoomLevel]+(ar?' أوكتافات':' octaves')):(ar?'٨٨ مفتاح':'88 keys');
+   if(zoomPortrait.matches){
+    const first=mobileOctave===24?'A0':'C'+(mobileOctave/12-1),last=mobileOctave===84?'C8':'B'+mobileOctave/12;
+    zoomLabel.textContent=first+'–'+last;
+   }else zoomLabel.textContent=zoomLevel?([0,4,3][zoomLevel]+(ar?' أوكتافات':' octaves')):(ar?'٨٨ مفتاح':'88 keys');
    for(const [b,en,arabic] of [[zoomIn,'Zoom in','كبّر الكيبورد'],[zoomOut,'Zoom out','صغّر الكيبورد'],[prev,'Previous octave','أوكتاف لورا'],[next,'Next octave','أوكتاف لقدّام']]){
      b.title=ar?arabic:en;b.setAttribute('aria-label',b.title)
    }
  }
  function zoomArrows(){
+   if(zoomPortrait.matches){prev.disabled=mobileOctave<=24;next.disabled=mobileOctave>=84;return}
    prev.disabled=viewport.scrollLeft<=1;
    next.disabled=viewport.scrollLeft>=viewport.scrollWidth-viewport.clientWidth-1;
  }
@@ -996,25 +1132,37 @@ function voicingOf(mm){
    prev.hidden=next.hidden=!zoomLevel;
    zoomText();zoomArrows();
  }
- function shiftKeyboard(dir){viewport.scrollLeft+=dir*kb.clientWidth*7/52;zoomArrows();}
+ function mobileRange(){
+   const l=mobileOctave;
+   drawKeyboard([[l+12,l===84?108:l+23],[l===24?21:l,l+11]]);
+   viewport.classList.remove('zoomed');viewport.scrollLeft=0;
+   prev.hidden=next.hidden=false;zoomIn.hidden=zoomOut.hidden=true;
+   zoomText();zoomArrows();render();
+ }
+ function shiftKeyboard(dir){
+   if(zoomPortrait.matches){mobileOctave=Math.max(24,Math.min(84,mobileOctave+12*dir));mobileRange();return}
+   viewport.scrollLeft+=dir*kb.clientWidth*7/52;zoomArrows();
+ }
  zoomIn.onclick=()=>setKeyboardZoom(zoomLevel+1);
  zoomOut.onclick=()=>setKeyboardZoom(zoomLevel-1);
  prev.onclick=()=>shiftKeyboard(-1);
  next.onclick=()=>shiftKeyboard(1);
  viewport.addEventListener('scroll',zoomArrows,{passive:true});
- zoomPortrait.addEventListener('change',()=>{if(zoomPortrait.matches&&zoomLevel){
-   setKeyboardZoom(0);
-   const c=viewport.querySelector('[data-m="60"]');
-   viewport.scrollLeft=Math.max(0,c.offsetLeft-viewport.clientWidth/2)
- }});
+ function layoutKeyboard(){
+   if(zoomPortrait.matches){mobileRange();return}
+   drawKeyboard([[lo,hi]]);zoomIn.hidden=zoomOut.hidden=false;setKeyboardZoom(zoomLevel);render();
+ }
+ zoomPortrait.addEventListener('change',layoutKeyboard);
+ layoutKeyboard();
 
  // ---- language (same switch and saved choice as the main site) ----
  const KEY='jc-lang',root=document.documentElement,q=new URLSearchParams(location.search);let lang='en';
  function pick(){let l=q.get('lang');if(l==='ar'||l==='en')return l;try{l=localStorage.getItem(KEY)}catch(e){}if(l==='ar'||l==='en')return l;return /^ar/i.test(navigator.language||'')?'ar':'en'}
  function apply(l){lang=l;root.lang=l;root.dir=l==='ar'?'rtl':'ltr';
   if($('midiAudioHint').textContent)$('midiAudioHint').textContent=midiAudioHintText();
+  sndStat();
   document.querySelectorAll('[data-ar]').forEach(e=>{if(e.__en===undefined)e.__en=e.innerHTML;e.innerHTML=l==='ar'?e.getAttribute('data-ar'):e.__en});
-  $('langBtn').textContent=l==='ar'?'English':'عربي';zoomText()}
+  $('langBtn').textContent=l==='ar'?'English':'عربي';zoomText();render()}
  apply(pick());
  $('langBtn').onclick=()=>{const l=lang==='ar'?'en':'ar';apply(l);try{localStorage.setItem(KEY,l)}catch(e){}};
  // ---- ads ----
