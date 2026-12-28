@@ -1071,7 +1071,7 @@ document.addEventListener('click',function(e){var a=e.target.closest&&e.target.c
    <h3 data-ar="حوّل المبلغ">Transfer the amount</h3>
    <p data-ar="حوّل سعر الخطة التي اخترتها عبر إنستاباي أو فودافون كاش، واحتفظ بلقطة شاشة للتحويل.">Send the price of your chosen plan using InstaPay or Vodafone Cash, and keep a screenshot of the transfer.</p>
    <div class="eg-pay">
-    <a class="btn p" href="https://ipn.eg/S/jasoneshakk/instapay/5jR3fU" target="_blank" rel="noopener" data-ar="ادفع عبر إنستاباي&lt;br&gt;&lt;bdi&gt;01216933343&lt;/bdi&gt;">Pay with InstaPay<br><bdi>01216933343</bdi></a>
+    <a class="btn p" href="https://ipn.eg/S/jasoneshakk/instapay/5jR3fU" target="_blank" rel="noopener" data-ar="ادفع عبر إنستاباي">Pay with InstaPay</a>
     <div class="eg-vf"><div><small data-ar="فودافون كاش">Vodafone Cash</small><br><b id="vfNum">01005883146</b></div><button type="button" id="vfCopy" data-ar="نسخ الرقم">Copy number</button></div>
    </div>
   </li>
@@ -1088,10 +1088,13 @@ document.addEventListener('click',function(e){var a=e.target.closest&&e.target.c
     <input type="hidden" name="promo_code" id="egPromoField" value="">
     <input type="hidden" name="_subject" value="JasChord - manual payment (Egypt)">
     <input type="hidden" name="_template" value="table">
-    <input type="hidden" name="_next" id="egNext" value="https://jasoneshak.github.io/jaschord-releases/?sent=1#egypt">
+    <input type="hidden" name="_url" value="https://jaschord.com/#egypt">
+    <input type="hidden" name="_next" id="egNext" value="https://jaschord.com/?sent=1#egypt">
     <input type="text" name="_honey" style="display:none" tabindex="-1" autocomplete="off">
     <button class="btn p" type="submit" id="egSubmit" data-ar="إرسال">Submit</button>
     <div class="eg-msg" id="egMsg" role="status"></div>
+    <p class="eg-help" data-ar="لو حصل خطأ في الإرسال، متحوّلش المبلغ مرة تانية. ابعت إثبات الدفع بالإيميل مباشرة، وارفق صورة التحويل بنفسك.">If submission fails, do not transfer again. Email your payment proof directly and attach the screenshot yourself.</p>
+    <a id="egEmailProof" class="btn" style="text-align:center" href="mailto:support@jaschord.com?subject=JasChord%20-%20manual%20payment%20(Egypt)" data-ar="إرسال الإثبات بالإيميل">Email payment proof instead</a>
    </form>
   </li>
   <li class="card">
@@ -1176,7 +1179,7 @@ document.addEventListener('click',function(e){var a=e.target.closest&&e.target.c
    e.setAttribute('alt', l==='ar' ? e.getAttribute('data-ar-alt') : e.__alt);
   });
   document.getElementById('langBtn').textContent=T[l].btn;
-  document.getElementById('egNext').value='https://jasoneshak.github.io/jaschord-releases/?sent=1&lang='+l+'#egypt';
+  document.getElementById('egNext').value='https://jaschord.com/?sent=1&lang='+l+'#egypt';
   if(msg.className.indexOf('ok')>-1) msg.textContent=T[l].ok;
   if(msg.className.indexOf('err')>-1) msg.textContent=T[l].big;
  }
@@ -1243,6 +1246,12 @@ document.addEventListener('click',function(e){var a=e.target.closest&&e.target.c
   if(fl && fl.size>8*1024*1024){ this.value=''; msg.className='eg-msg err'; msg.textContent=T[lang].big; }
  });
  f.addEventListener('submit',function(){ document.getElementById('egSubmit').disabled=true; });
+ window.addEventListener('pageshow',function(){ document.getElementById('egSubmit').disabled=false; });
+ var emailProof=document.getElementById('egEmailProof');
+ emailProof.addEventListener('click',function(){
+  var body=['License email: '+f.elements.email.value,'Sender name or mobile: '+f.elements.payer.value,'Selected plan: '+planIn.value,'Amount: '+amount()+' EGP','Promo code: '+document.getElementById('egPromoField').value,'','Please attach your transfer screenshot before sending.'].join('\r\n');
+  this.href='mailto:support@jaschord.com?subject='+encodeURIComponent('JasChord - manual payment (Egypt)')+'&body='+encodeURIComponent(body);
+ });
  if(q.get('sent')==='1'){ msg.className='eg-msg ok'; msg.textContent=T[lang].ok; }
 })();
 </script>
