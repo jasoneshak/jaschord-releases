@@ -503,7 +503,6 @@ document.addEventListener('click',function(e){var a=e.target.closest&&e.target.c
   <details class="feature-group" name="studio-feature-groups" data-group="practice" open>
     <summary data-ar="التدريب">Practice</summary>
     <div class="feature-options">
-      <a href="#practice-studio" data-ar="استوديو التدريب">Practice Studio</a>
       <a href="#harmony-practice" data-ar="تدريب الهارموني">Harmony Practice</a>
       <a href="#chord-game" data-ar="لعبة الكوردات">Chord Game</a>
       <a href="#sight-reading" data-ar="القراءة الفورية للنوتة">Sight Reading</a>
@@ -564,7 +563,7 @@ document.addEventListener('click',function(e){var a=e.target.closest&&e.target.c
    <li><span data-ar="اكتب الشارتات">Write charts</span> <span class="plan-pro">Pro</span></li>
    <li><span data-ar="قارئ النوتة">Sheet Music Reader</span> <span class="plan-pro">Pro</span></li>
    <li><span data-ar="التسجيل والتصدير العادي (مجاني بلا حد على ويندوز)">Standard Record &amp; Export (unlimited Free on Windows)</span> <span class="plan-pro" data-ar="Pro على ماك">Pro on Mac</span></li>
-   <li><span data-ar="استوديو التدريب">Practice Studio</span> <span class="plan-pro">Pro</span></li>
+   <li><span data-ar="أدوات التدريب">Practice tools</span> <span class="plan-pro">Pro</span></li>
    <li data-ar="قارئ الكوردات">Chord Reader</li>
    <li data-ar="النوتة والمفاتيح المضاءة على الشاشة">Notation and lit keys on screen</li>
    <li data-ar="السلالم والمودات">Scales &amp; Modes</li>
@@ -720,19 +719,6 @@ document.addEventListener('click',function(e){var a=e.target.closest&&e.target.c
     </a>
     
  </article>
- <article class="studio-topic" id="practice-studio" tabindex="-1" aria-labelledby="practice-studio-title">
-    <div data-studio-reveal>
-      <h3 id="practice-studio-title" data-ar="استوديو التدريب">Practice Studio</h3>
-      <p data-ar="اختار سلّم أو كورد أو توزيع جاز واعزف التمرين على الكيبورد. التطبيق بيراجع النغمات اللي بتعزفها وبيحسب الوقت اللي بتاخده في الإجابة.">Choose a scale, chord or jazz voicing and play the exercise on your keyboard. JasChord checks your notes and tracks how quickly you answer.</p>
-      <p data-ar="جرّب ري دوريان نغمة بنغمة. لو وقفت عند نغمة، اطلب تلميح أو اعرض الإجابة، وبعدين جرّب تعزف تاني من غير ما تبص.">Try D Dorian one note at a time. If you get stuck, ask for a hint or reveal the answer, then play it again without looking.</p>
-      <a class="studio-return" href="#studio-tools" data-ar="↑ رجوع لكل الأدوات">↑ All tools</a>
-    </div>
-    <a class="studio-figure" style="--img-ratio:1.65476" href="studio/practice.webp" aria-haspopup="dialog" data-studio-reveal>
-      <img src="studio/practice.webp" width="2085" height="1260" loading="lazy" decoding="async" alt="Practice Studio exercise with the answer, controls and full keyboard" data-ar-alt="تمرين في استوديو التدريب مع الإجابة وأدوات التمرين والكيبورد بالكامل">
-      <span data-ar="تكبير الصورة">Enlarge screenshot</span>
-    </a>
-    
- </article>
  <article class="studio-topic" id="scales-modes" tabindex="-1" aria-labelledby="scales-modes-title">
     <div data-studio-reveal>
       <h3 id="scales-modes-title" data-ar="السلالم والمودات">Scales &amp; Modes</h3>
@@ -768,6 +754,7 @@ document.addEventListener('click',function(e){var a=e.target.closest&&e.target.c
     </a>
     
  </article>
+ <span id="practice-studio" aria-hidden="true" style="display:block"></span>
  <article class="studio-topic" id="harmony-practice" tabindex="-1" aria-labelledby="harmony-practice-title">
     <div data-studio-reveal>
       <h3 id="harmony-practice-title" data-ar="تدريب الهارموني">Harmony Practice</h3>
